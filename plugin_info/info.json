@@ -1,0 +1,22 @@
+{
+    "id": "frisquetConnect",
+    "name": "Frisquet Connect",
+    "description": {
+        "fr_FR": "Récupération des informations de chaudière Frisquet via le cloud Frisquet."
+    },
+    "utilization": "Connexion à un compte Frisquet Connect. Plugin en lecture seule : aucune commande de pilotage de la chaudière.",
+    "licence": "AGPL",
+    "author": "Pat89",
+    "require": "4.4",
+    "category": "heating",
+    "hasDependency": false,
+    "hasOwnDeamon": false,
+    "display": "panel",
+    "language": [
+        "fr_FR"
+    ],
+    "compatibility": [
+        "v4"
+    ],
+    "version": "1.0.0"
+}
