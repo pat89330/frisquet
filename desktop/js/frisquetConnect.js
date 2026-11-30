@@ -58,18 +58,90 @@ function addCmdToTable(_cmd) {
         };
     }
 }
-/* Ajout du bouton d'enregistrement du mot de passe */
-$(document).ready(function() {
+/* Afficher ou masquer le mot de passe */
+$(document).on('click', '.frisquet_toggle_password', function(e) {
+    e.preventDefault();
 
-    if ($('#frisquet_password').length && $('.frisquet_btn_save_password').length === 0) {
+    var button = $(this);
+    var input = $('#frisquet_password');
+    var eqLogicId = $('.eqLogicAttr[data-l1key="id"]').val();
+    var revealedSavedPassword = input.data('frisquetSavedPasswordRevealed') === true;
 
-        $('#frisquet_password').after(
-            '<button type="button" class="btn btn-primary btn-sm frisquet_btn_save_password" style="margin-top:8px;">' +
-            '<i class="fas fa-lock"></i> {{Enregistrer le mot de passe}}' +
-            '</button>'
-        );
+    function updateEye(visible) {
+        button.find('i')
+            .toggleClass('fa-eye', !visible)
+            .toggleClass('fa-eye-slash', visible);
+
+        var label = visible
+            ? '{{Masquer le mot de passe}}'
+            : '{{Afficher le mot de passe}}';
+
+        button.attr('title', label).attr('aria-label', label);
     }
 
+    if (input.attr('type') === 'text') {
+        if (revealedSavedPassword) {
+            input.val('********');
+            input.data('frisquetSavedPasswordRevealed', false);
+        }
+
+        input.attr('type', 'password');
+        updateEye(false);
+        return;
+    }
+
+    var currentValue = input.val();
+
+    // Une saisie personnelle est simplement affichée, sans appel AJAX.
+    if (currentValue !== '' && currentValue !== '********') {
+        input.attr('type', 'text');
+        updateEye(true);
+        return;
+    }
+
+    if (!eqLogicId || !$.isNumeric(eqLogicId)) {
+        setFrisquetPasswordStatus('{{Enregistrez d’abord l’équipement pour afficher le mot de passe.}}', 'text-warning');
+        return;
+    }
+
+    button.prop('disabled', true);
+
+    $.ajax({
+        type: 'POST',
+        url: 'plugins/frisquetConnect/core/ajax/frisquetConnect.ajax.php',
+        data: {
+            action: 'getPassword',
+            eqLogicId: eqLogicId
+        },
+        dataType: 'json',
+        global: false,
+        success: function(data) {
+            if (String($('.eqLogicAttr[data-l1key="id"]').val()) !== String(eqLogicId)) {
+                return;
+            }
+
+            if (data.state !== 'ok' || !data.result || typeof data.result.password !== 'string') {
+                setFrisquetPasswordStatus('{{Impossible de récupérer le mot de passe enregistré.}}', 'text-danger');
+                return;
+            }
+
+            input.val(data.result.password);
+            input.data('frisquetSavedPasswordRevealed', true);
+            input.attr('type', 'text');
+            updateEye(true);
+        },
+        error: function() {
+            setFrisquetPasswordStatus('{{Impossible de récupérer le mot de passe enregistré.}}', 'text-danger');
+        },
+        complete: function() {
+            button.prop('disabled', false);
+        }
+    });
+});
+
+// Une modification manuelle transforme le contenu en nouvelle saisie.
+$(document).on('input', '#frisquet_password', function() {
+    $(this).data('frisquetSavedPasswordRevealed', false);
 });
 
 /* Affichage coloré de l'état du mot de passe */
@@ -102,6 +174,31 @@ function setFrisquetAuthStatus(message) {
     $('#frisquet_auth_status')
         .css('color', color)
         .text(message || '{{Aucune authentification encore effectuée.}}');
+}
+
+/* Affichage de l'état réel de la connexion au service Frisquet */
+function setFrisquetConnectionStatus(message) {
+    var alert = $('#frisquet_connection_status');
+    var icon = '<i class="fas fa-info-circle"></i> ';
+
+    alert.removeClass('alert-info alert-success alert-warning alert-danger');
+
+    if (message && message.indexOf('Identifiants acceptés') !== -1) {
+        alert.addClass('alert-success');
+        icon = '<i class="fas fa-check-circle"></i> ';
+        message = '{{Connexion au service Frisquet opérationnelle.}}';
+    } else if (!message) {
+        alert.addClass('alert-info');
+        message = '{{Connexion au service Frisquet pas encore vérifiée.}}';
+    } else if (message.indexOf('Vérification en cours') !== -1) {
+        alert.addClass('alert-warning');
+        icon = '<i class="fas fa-spinner"></i> ';
+    } else {
+        alert.addClass('alert-danger');
+        icon = '<i class="fas fa-exclamation-triangle"></i> ';
+    }
+
+    alert.html(icon + $('<div>').text(message).html());
 }
 
 /* Vérification de la présence du mot de passe enregistré */
@@ -137,6 +234,7 @@ function refreshFrisquetPasswordStatus() {
             if (data.state != 'ok') {
                 setFrisquetPasswordStatus('{{Impossible de vérifier le mot de passe.}}', 'text-danger');
                 setFrisquetAuthStatus('{{Impossible de vérifier l’état de l’authentification.}}');
+                setFrisquetConnectionStatus('{{Impossible de vérifier l’état de la connexion.}}');
                 return;
             }
 
@@ -151,11 +249,13 @@ function refreshFrisquetPasswordStatus() {
             }
 
             setFrisquetAuthStatus(data.result.authenticationStatus || '');
+            setFrisquetConnectionStatus(data.result.authenticationStatus || '');
         },
         error: function() {
             if (String($('.eqLogicAttr[data-l1key="id"]').val()) === String(eqLogicId)) {
                 setFrisquetPasswordStatus('{{Impossible de vérifier le mot de passe.}}', 'text-danger');
                 setFrisquetAuthStatus('{{Impossible de vérifier l’état de l’authentification.}}');
+                setFrisquetConnectionStatus('{{Impossible de vérifier l’état de la connexion.}}');
             }
         }
     });
@@ -258,3 +358,112 @@ $(document).on('click', '.frisquet_btn_save_password', function(e) {
     });
 
 });
+
+
+/* Sélection directe d'une commande information binaire Jeedom. */
+function updateFrisquetBurnerStatusCommand() {
+    jeedom.cmd.getSelectModal({
+        cmd: {
+            type: 'info',
+            subType: 'binary'
+        },
+        returnCancel: 1
+    }, function(result) {
+        if (
+            !result ||
+            !result.cmd ||
+            !result.cmd.id ||
+            result.cmd.type !== 'info' ||
+            result.cmd.subType !== 'binary'
+        ) {
+            return;
+        }
+
+        $('#frisquet_burner_status_cmd_id')
+            .val(result.cmd.id)
+            .trigger('change');
+
+        $('#frisquet_burner_status_cmd_name').val(result.human || '');
+        $('input[data-l1key="configuration"][data-l2key="burnerStatusCmdName"]')
+            .val(result.human || '');
+    });
+}
+
+$(document).on('click', '.frisquet_select_burner_status_cmd', function(e) {
+    e.preventDefault();
+    updateFrisquetBurnerStatusCommand();
+});
+
+/* Restaurer le libellé mémorisé lors de l'ouverture d'un équipement. */
+function refreshFrisquetBurnerStatusLabels() {
+    var cmdName = $('input[data-l1key="configuration"][data-l2key="burnerStatusCmdName"]').val();
+
+    if (!$('#frisquet_burner_status_cmd_name').val()) {
+        $('#frisquet_burner_status_cmd_name').val(cmdName || '');
+    }
+}
+
+
+/* Sélection directe du capteur local de température extérieure. */
+function updateFrisquetOutdoorTemperatureCommand() {
+    jeedom.cmd.getSelectModal({
+        cmd: {
+            type: 'info',
+            subType: 'numeric'
+        },
+        returnCancel: 1
+    }, function(result) {
+        if (
+            !result ||
+            !result.cmd ||
+            !result.cmd.id ||
+            result.cmd.type !== 'info' ||
+            result.cmd.subType !== 'numeric'
+        ) {
+            return;
+        }
+
+        $('#frisquet_outdoor_temperature_cmd_id')
+            .val(result.cmd.id)
+            .trigger('change');
+
+        $('#frisquet_outdoor_temperature_cmd_name').val(result.human || '');
+        $('input[data-l1key="configuration"][data-l2key="outdoorTemperatureCmdName"]')
+            .val(result.human || '');
+    });
+}
+
+$(document).on('click', '.frisquet_select_outdoor_temperature_cmd', function(e) {
+    e.preventDefault();
+    updateFrisquetOutdoorTemperatureCommand();
+});
+
+/* Restaurer le libellé mémorisé du capteur extérieur. */
+function refreshFrisquetOutdoorTemperatureLabels() {
+    var cmdName = $('input[data-l1key="configuration"][data-l2key="outdoorTemperatureCmdName"]').val();
+
+    if (!$('#frisquet_outdoor_temperature_cmd_name').val()) {
+        $('#frisquet_outdoor_temperature_cmd_name').val(cmdName || '');
+    }
+}
+
+$(document).ready(function() {
+    window.setInterval(function() {
+        refreshFrisquetBurnerStatusLabels();
+        refreshFrisquetOutdoorTemperatureLabels();
+    }, 500);
+});
+
+
+/* Valeur par defaut du widget pour les anciens equipements */
+function printEqLogic(_eqLogic) {
+    var config = (_eqLogic && _eqLogic.configuration) ? _eqLogic.configuration : {};
+    if (typeof config.widgetEnabled === 'undefined') {
+        var checkbox = document.querySelector(
+            '.eqLogicAttr[data-l1key="configuration"][data-l2key="widgetEnabled"]'
+        );
+        if (checkbox) {
+            checkbox.checked = true;
+        }
+    }
+}

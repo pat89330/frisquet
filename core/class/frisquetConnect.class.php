@@ -4,6 +4,41 @@ require_once dirname(__FILE__) . '/../php/frisquetConnectApi.php';
 
 class frisquetConnect extends eqLogic {
 
+    /**
+     * Déclaration du widget thermostat fourni par le plugin.
+     */
+    public static function templateWidget() {
+        return array(
+            'info' => array(
+                'numeric' => array(
+                    'frisquet' => array(
+                        'template' => 'frisquet',
+                        'replace' => array(),
+                        'test' => array()
+                    )
+                )
+            )
+        );
+    }
+
+    /**
+     * Affectation du thermostat aux deux commandes de température de la zone 1.
+     */
+    public function applyWidgetTemplates() {
+        $widgetEnabled = $this->getConfiguration('widgetEnabled', 1);
+        $template = in_array($widgetEnabled, array(0, '0', false), true)
+            ? 'core::default'
+            : 'frisquetConnect::frisquet';
+
+        foreach (array('zone_1_temperature', 'zone_1_consigne_regulation') as $logicalId) {
+            $cmd = $this->getCmd(null, $logicalId);
+            if (is_object($cmd)) {
+                $cmd->setTemplate('dashboard', $template);
+                $cmd->save();
+            }
+        }
+    }
+
     public static $_encryptConfigKey = array('password');
 
     public static function preConfig_password($_value) {
@@ -55,32 +90,146 @@ class frisquetConnect extends eqLogic {
         );
 
         $this->createBaseCommands();
+        $this->applyWidgetTemplates();
+        $this->configureBurnerStatusListener();
+
+        if ($this->getIsEnable()) {
+            $this->updateBurnerStatus();
+            $this->updateOutdoorTemperature();
+        }
+
+        $id = $this->getId();
+        $nextRefreshKey = 'cron_next_refresh_' . $id;
+        $enabledStateKey = 'cron_was_enabled_' . $id;
 
         $email = trim((string) $this->getConfiguration('email', ''));
         $password = $this->getConfiguration('password', '');
 
-        $lastUpdateCmd = $this->getCmd(null, 'last_update');
-        $lastUpdateValue = is_object($lastUpdateCmd) ? $lastUpdateCmd->execCmd() : '';
-
         if (
-            $this->getIsEnable() &&
-            $email !== '' &&
-            filter_var($email, FILTER_VALIDATE_EMAIL) &&
-            is_string($password) &&
-            $password !== '' &&
-            ($lastUpdateValue === '' || $lastUpdateValue === null)
+            !$this->getIsEnable() ||
+            $email === '' ||
+            !filter_var($email, FILTER_VALIDATE_EMAIL) ||
+            !is_string($password) ||
+            $password === ''
         ) {
-            try {
-                $this->refreshFromApi();
-                log::add('frisquetConnect', 'info',
-                    'Première actualisation automatique réussie pour ' . $this->getName()
-                );
-            } catch (Throwable $e) {
-                log::add('frisquetConnect', 'error',
-                    'Première actualisation automatique impossible pour ' .
-                    $this->getName() . ' : ' . $e->getMessage()
-                );
+            config::save($nextRefreshKey, 0, 'frisquetConnect');
+            config::save($enabledStateKey, 0, 'frisquetConnect');
+            config::save('outdoor_temperature_api_available_' . $id, 0, 'frisquetConnect');
+
+            if ($this->getIsEnable()) {
+                $this->updateOutdoorTemperature();
             }
+            return;
+        }
+
+        $wasEnabled = (int) config::byKey($enabledStateKey, 'frisquetConnect', 0);
+        $nextRefresh = (int) config::byKey($nextRefreshKey, 'frisquetConnect', 0);
+
+        if ($wasEnabled !== 1 || $nextRefresh === 0) {
+            config::save($nextRefreshKey, time() + 900, 'frisquetConnect');
+
+            log::add('frisquetConnect', 'info',
+                'Cycle automatique démarré pour ' . $this->getName() .
+                ' : première actualisation dans 15 minutes.'
+            );
+        }
+
+        config::save($enabledStateKey, 1, 'frisquetConnect');
+    }
+
+    /**
+     * Création ou mise à jour du listener de l'état du brûleur.
+     */
+    public function configureBurnerStatusListener() {
+
+        $option = array(
+            'eqLogic_id' => (int) $this->getId(),
+            'background' => false
+        );
+
+        $listener = listener::byClassAndFunction(
+            __CLASS__,
+            'eventBurnerStatusChanged',
+            $option
+        );
+
+        $sourceCmdId = (int) $this->getConfiguration('burnerStatusCmdId', 0);
+        $sourceCmd = $sourceCmdId > 0 ? cmd::byId($sourceCmdId) : null;
+
+        $sourceEqLogic = is_object($sourceCmd)
+            ? eqLogic::byId($sourceCmd->getEqLogic_id())
+            : null;
+
+        $valid = (
+            $this->getIsEnable() &&
+            is_object($sourceCmd) &&
+            $sourceCmd->getType() === 'info' &&
+            $sourceCmd->getSubType() === 'binary' &&
+            is_object($sourceEqLogic) &&
+            $sourceEqLogic->getIsEnable()
+        );
+
+        if (!$valid) {
+            if (is_object($listener)) {
+                $listener->remove();
+            }
+            return false;
+        }
+
+        if (!is_object($listener)) {
+            $listener = new listener();
+        }
+
+        $listener->setClass(__CLASS__);
+        $listener->setFunction('eventBurnerStatusChanged');
+        $listener->setOption($option);
+        $listener->emptyEvent();
+        $listener->addEvent($sourceCmdId);
+        $listener->save();
+
+        return true;
+    }
+
+    /**
+     * Appelée par Jeedom à chaque événement de la commande source.
+     */
+    public static function eventBurnerStatusChanged($_options) {
+
+        $eqLogicId = isset($_options['eqLogic_id'])
+            ? (int) $_options['eqLogic_id']
+            : 0;
+
+        if ($eqLogicId <= 0) {
+            return;
+        }
+
+        $eq = eqLogic::byId($eqLogicId);
+
+        if (!is_object($eq) || !$eq->getIsEnable()) {
+            return;
+        }
+
+        $eq->updateBurnerStatus();
+    }
+
+    /**
+     * Suppression du listener lorsque l'équipement Frisquet est supprimé.
+     */
+    public function preRemove() {
+
+        $option = array(
+            'eqLogic_id' => (int) $this->getId(),
+            'background' => false
+        );
+
+        $listener = listener::byClassAndFunction(
+            __CLASS__,
+            'eventBurnerStatusChanged',
+            $option
+        );
+
+        if (is_object($listener)) {
+            $listener->remove();
         }
     }
 
@@ -133,6 +282,8 @@ class frisquetConnect extends eqLogic {
             array('boiler_model', 'Modèle chaudière', 'string', '', 0),
             array('boiler_range', 'Gamme chaudière', 'string', '', 0),
             array('boiler_power', 'Puissance chaudière', 'numeric', 'kW', 0),
+            array('visualisation_marche_bruleur', 'Visualisation marche brûleur', 'binary', '', 0),
+            array('outdoor_temperature', 'Température extérieure', 'numeric', '°C', 1),
             array('boiler_standby', 'Chaudière en veille', 'binary', '', 0),
             array('boiler_auto_mode', 'Fonctionnement automatique', 'binary', '', 0),
             array('timezone', 'Fuseau horaire', 'string', '', 0),
@@ -164,6 +315,12 @@ class frisquetConnect extends eqLogic {
                 $command[4]
             );
         }
+
+        // Suppression de l'ancienne commande devenue inutile.
+        $ancienneCommande = $this->getCmd(null, 'temperature_eau_chauffage');
+        if (is_object($ancienneCommande)) {
+            $ancienneCommande->remove();
+        }
     }
 
     /**
@@ -185,6 +342,7 @@ class frisquetConnect extends eqLogic {
             array('consigne_regulation', 'Température cible appliquée (CAMB)', 'numeric', '°C', 1),
             array('mode', 'Mode de fonctionnement', 'numeric', '', 0),
             array('selecteur', 'Sélecteur de fonctionnement', 'numeric', '', 0),
+            array('mode_chauffage', 'Mode de chauffage', 'string', '', 0),
             array('derogation', 'Dérogation active', 'binary', '', 0),
             array('boost', 'Boost actif', 'binary', '', 0),
             array('boost_disponible', 'Boost disponible', 'binary', '', 0),
@@ -203,6 +361,10 @@ class frisquetConnect extends eqLogic {
                 $command[3],
                 $command[4]
             );
+        }
+
+        if (intval($zoneNumber) === 1) {
+            $this->applyWidgetTemplates();
         }
     }
 
@@ -342,12 +504,127 @@ class frisquetConnect extends eqLogic {
     }
 
     /**
+     * Lecture locale de l'état du brûleur depuis une commande Jeedom binaire.
+     * Cette lecture est indépendante de la connexion Frisquet.
+     */
+    public function updateBurnerStatus() {
+
+        $state = 0;
+
+        try {
+            $sourceCmdId = (int) $this->getConfiguration('burnerStatusCmdId', 0);
+
+            if ($sourceCmdId > 0) {
+                $sourceCmd = cmd::byId($sourceCmdId);
+
+                if (
+                    is_object($sourceCmd) &&
+                    $sourceCmd->getType() === 'info' &&
+                    $sourceCmd->getSubType() === 'binary'
+                ) {
+                    $sourceEqLogic = eqLogic::byId($sourceCmd->getEqLogic_id());
+
+                    if (is_object($sourceEqLogic) && $sourceEqLogic->getIsEnable()) {
+                        $value = $sourceCmd->execCmd();
+
+                        if (is_numeric($value) && ((float) $value === 0.0 || (float) $value === 1.0)) {
+                            $state = (int) $value;
+                        }
+                    }
+                }
+            }
+
+            $this->updateInfo('visualisation_marche_bruleur', $state);
+            return true;
+
+        } catch (Throwable $e) {
+            $this->updateInfo('visualisation_marche_bruleur', 0);
+
+            log::add(
+                'frisquetConnect',
+                'warning',
+                'Lecture de la commande de visualisation du brûleur impossible pour ' .
+                $this->getName() . ' : ' . $e->getMessage()
+            );
+
+            return false;
+        }
+    }
+
+    /**
+     * Lecture locale de la température extérieure.
+     * Cette méthode ne réalise aucune connexion au service Frisquet.
+     */
+    public function updateOutdoorTemperature() {
+
+        $apiAvailableKey = 'outdoor_temperature_api_available_' . $this->getId();
+
+        if ((int) config::byKey($apiAvailableKey, 'frisquetConnect', 0) === 1) {
+            return false;
+        }
+
+        try {
+            $sourceCmdId = (int) $this->getConfiguration('outdoorTemperatureCmdId', 0);
+
+            if ($sourceCmdId <= 0) {
+                return false;
+            }
+
+            $sourceCmd = cmd::byId($sourceCmdId);
+
+            if (
+                !is_object($sourceCmd) ||
+                $sourceCmd->getType() !== 'info' ||
+                $sourceCmd->getSubType() !== 'numeric'
+            ) {
+                return false;
+            }
+
+            $sourceEqLogic = eqLogic::byId($sourceCmd->getEqLogic_id());
+
+            if (
+                !is_object($sourceEqLogic) ||
+                !$sourceEqLogic->getIsEnable()
+            ) {
+                return false;
+            }
+
+            $value = $sourceCmd->execCmd();
+
+            if (!is_numeric($value) || !is_finite((float) $value)) {
+                return false;
+            }
+
+            $this->updateInfo(
+                'outdoor_temperature',
+                (float) $value
+            );
+
+            return true;
+
+        } catch (Throwable $e) {
+            log::add(
+                'frisquetConnect',
+                'warning',
+                'Lecture du capteur local de température extérieure impossible pour ' .
+                $this->getName() . ' : ' . $e->getMessage()
+            );
+
+            return false;
+        }
+    }
+
+    /**
      * Récupération complète des données Frisquet en lecture seule.
      *
      * Cette méthode est appelée lors de la première configuration
      * de l'équipement et périodiquement par cron15().
      */
     public function refreshFromApi() {
+
+        // Les températures locales sont lues même si l'API Frisquet est indisponible.
+        $this->updateBurnerStatus();
+        $this->updateOutdoorTemperature();
 
         $email = '';
         $password = null;
@@ -435,6 +712,13 @@ class frisquetConnect extends eqLogic {
 
             $this->updateInfo('authentication_status', $status);
 
+            config::save(
+                'outdoor_temperature_api_available_' . $this->getId(),
+                0,
+                'frisquetConnect'
+            );
+            $this->updateOutdoorTemperature();
+
             throw $e;
 
         } finally {
@@ -469,6 +753,28 @@ class frisquetConnect extends eqLogic {
             $data['identifiant_chaudiere'] ?? null
         );
         $this->updateInfo('timezone', $data['timezone'] ?? null);
+
+        // Température extérieure API prioritaire lorsqu'une valeur T_EXT valide existe.
+        // T_EXT est exprimé en dixièmes de degré Celsius.
+        $environment = $data['environnement'] ?? array();
+        $apiOutdoorAvailableKey = 'outdoor_temperature_api_available_' . $this->getId();
+
+        if (
+            is_array($environment) &&
+            array_key_exists('T_EXT', $environment) &&
+            is_numeric($environment['T_EXT']) &&
+            is_finite((float) $environment['T_EXT'])
+        ) {
+            config::save($apiOutdoorAvailableKey, 1, 'frisquetConnect');
+
+            $this->updateInfo(
+                'outdoor_temperature',
+                (float) $environment['T_EXT'] / 10
+            );
+        } else {
+            config::save($apiOutdoorAvailableKey, 0, 'frisquetConnect');
+            $this->updateOutdoorTemperature();
+        }
 
         // État général de la chaudière
         $siteCharacteristics = $data['carac_site'] ?? array();
@@ -534,8 +840,33 @@ class frisquetConnect extends eqLogic {
 
             $ecsMode = $ecs['MODE_ECS'] ?? $ecs['MODE_ECS_PAC'] ?? null;
 
+            // L'API peut fournir MODE_ECS sous forme de tableau ou d'objet.
+            if (is_object($ecsMode)) {
+                $ecsMode = (array) $ecsMode;
+            }
+
             if (is_array($ecsMode)) {
-                $ecsMode = $ecsMode['nom'] ?? null;
+                $ecsModeId = isset($ecsMode['id']) ? (int) $ecsMode['id'] : null;
+
+                switch ($ecsModeId) {
+                    case 0:
+                        $ecsModeLabel = 'Max';
+                        break;
+                    case 1:
+                        $ecsModeLabel = 'Eco';
+                        break;
+                    case 2:
+                        $ecsModeLabel = 'Eco Timer';
+                        break;
+                    case 5:
+                        $ecsModeLabel = 'Stop';
+                        break;
+                    default:
+                        $ecsModeLabel = $ecsMode['nom'] ?? null;
+                        break;
+                }
+
+                $ecsMode = $ecsModeLabel;
             }
 
             if (is_scalar($ecsMode) && $ecsMode !== '') {
@@ -555,11 +886,16 @@ class frisquetConnect extends eqLogic {
             );
         }
 
-        // Date de dernière remontée
-        $this->updateInfo(
-            'last_update',
-            $data['date_derniere_remontee'] ?? null
-        );
+        // Date de dernière remontée : conversion du timestamp en date lisible.
+        $lastUpdate = $data['date_derniere_remontee'] ?? null;
+
+        if (is_numeric($lastUpdate) && (int) $lastUpdate > 0) {
+            $date = new DateTimeImmutable('@' . (int) $lastUpdate);
+            $timezone = new DateTimeZone(config::byKey('timezone', 'core', 'Europe/Paris'));
+            $lastUpdate = $date->setTimezone($timezone)->format('d/m/Y à H:i:s');
+        }
+
+        $this->updateInfo('last_update', $lastUpdate);
 
         // Zones de chauffage
         $zones = $data['zones'] ?? array();
@@ -627,6 +963,30 @@ if (isset($zone['carac_zone']) && is_array($zone['carac_zone'])) {
                 $this->updateInfo(
                     $prefix . 'selecteur',
                     $zone['SELECTEUR'] ?? null
+                );
+
+                // Mode de chauffage lisible : automatique ou permanent.
+                $modeChauffage = null;
+                $mode = isset($zone['MODE']) ? (int) $zone['MODE'] : null;
+                $selecteur = isset($zone['SELECTEUR']) ? (int) $zone['SELECTEUR'] : null;
+
+                if ($selecteur === 5) {
+                    if ($mode === 6) {
+                        $modeChauffage = 'Confort';
+                    } elseif ($mode === 7) {
+                        $modeChauffage = 'Réduit';
+                    }
+                } elseif ($selecteur === 6) {
+                    $modeChauffage = 'Confort permanent';
+                } elseif ($selecteur === 7) {
+                    $modeChauffage = 'Réduit permanent';
+                } elseif ($selecteur === 8) {
+                    $modeChauffage = 'Hors gel';
+                }
+
+                $this->updateInfo(
+                    $prefix . 'mode_chauffage',
+                    $modeChauffage
                 );
 
                 $this->updateInfo(
@@ -771,16 +1131,30 @@ if (isset($zone['carac_zone']) && is_array($zone['carac_zone'])) {
     }
 
     /**
-     * Actualisation automatique de tous les équipements actifs
-     * et correctement configurés, toutes les 15 minutes.
+     * Vérifie les échéances individuelles et actualise chaque équipement
+     * toutes les 15 minutes à partir de son propre démarrage de cycle.
      */
-    public static function cron15() {
+    public static function cron() {
+
+        $now = time();
 
         foreach (eqLogic::byType('frisquetConnect') as $eq) {
 
+            $id = $eq->getId();
+            $nextRefreshKey = 'cron_next_refresh_' . $id;
+
+            $enabledStateKey = 'cron_was_enabled_' . $id;
+
             if (!$eq->getIsEnable()) {
+                config::save($nextRefreshKey, 0, 'frisquetConnect');
+                config::save($enabledStateKey, 0, 'frisquetConnect');
+                config::save('outdoor_temperature_api_available_' . $id, 0, 'frisquetConnect');
                 continue;
             }
+
+            // Lectures locales indépendantes des identifiants Frisquet.
+            $eq->updateBurnerStatus();
+            $eq->updateOutdoorTemperature();
 
             $email = trim((string) $eq->getConfiguration('email', ''));
             $password = $eq->getConfiguration('password', '');
@@ -791,8 +1165,36 @@ if (isset($zone['carac_zone']) && is_array($zone['carac_zone'])) {
                 !is_string($password) ||
                 $password === ''
             ) {
+                config::save($nextRefreshKey, 0, 'frisquetConnect');
+                config::save($enabledStateKey, 0, 'frisquetConnect');
+                config::save('outdoor_temperature_api_available_' . $id, 0, 'frisquetConnect');
+                $eq->updateOutdoorTemperature();
                 continue;
             }
+
+            $wasEnabled = (int) config::byKey($enabledStateKey, 'frisquetConnect', 0);
+            $nextRefresh = (int) config::byKey($nextRefreshKey, 'frisquetConnect', 0);
+
+            // Une première activation ou une réactivation démarre un nouveau délai.
+            if ($wasEnabled !== 1 || $nextRefresh === 0) {
+                config::save($nextRefreshKey, $now + 900, 'frisquetConnect');
+                config::save($enabledStateKey, 1, 'frisquetConnect');
+
+                log::add('frisquetConnect', 'info',
+                    'Cycle automatique démarré pour ' . $eq->getName() .
+                    ' : première actualisation dans 15 minutes.'
+                );
+
+                continue;
+            }
+
+            // L'échéance est conservée, même après une interruption du cron général.
+            if ($now < $nextRefresh) {
+                continue;
+            }
+
+            // Programme la prochaine échéance, même en cas d'échec API.
+            config::save($nextRefreshKey, $now + 900, 'frisquetConnect');
 
             try {
                 $eq->refreshFromApi();

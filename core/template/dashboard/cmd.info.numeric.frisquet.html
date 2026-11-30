@@ -1,0 +1,1126 @@
+<div class="cmd cmd-widget widget-Frisquet"
+data-cmd_id="#id#"
+data-eqLogic_id="#eqLogic_id#">
+
+<template>
+    <div>scale : 1 ({{Echelle du thermostat, entre 0.25 et 1}})</div>
+</template>
+
+<style>
+.widget-Frisquet .frisquet-schema {
+    position:relative;
+    width:100%;
+    max-width:650px;
+    margin:auto;
+}
+
+.widget-Frisquet .frisquet-schema img {
+    display:block;
+    width:100%;
+    height:auto;
+}
+
+/* Zone LCD */
+.widget-Frisquet .frisquet-lcd {
+    position:absolute;
+    background:rgba(183,209,176,0.98);
+    color:#07366b;
+    text-align:center;
+    z-index:20;
+}
+
+/* Symbole de la période de chauffage au-dessus de l'heure */
+.widget-Frisquet .frisquet-periode {
+    position:absolute;
+    left:37%;
+    top:25%;
+    width:23%;
+    height:5%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(21px,3.75vw,33px);
+    font-weight:bold;
+    z-index:25;
+}
+
+/* Horloge */
+.widget-Frisquet .frisquet-heure {
+    background:transparent;
+    left:37%;
+    top:31%;
+    width:23%;
+    height:11%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:clamp(18px,5vw,46px);
+    font-weight:bold;
+    letter-spacing:2px;
+}
+
+/* Nom de la zone, au-dessus de la température ambiante */
+.widget-Frisquet .frisquet-zone-nom {
+    position:absolute;
+    left:20%;
+    top:calc(34.5% - 25mm);
+    width:18%;
+    height:4%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(12px,2.5vw,23px);
+    font-weight:bold;
+    z-index:25;
+}
+
+/* Température ambiante, sous le nom de la zone */
+.widget-Frisquet .frisquet-temperature {
+    left:20%;
+    top:calc(39% - 25mm);
+    width:18%;
+    height:5%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(12px,2.5vw,23px);
+    font-weight:bold;
+}
+
+/* Libellé et température extérieure */
+.widget-Frisquet .frisquet-libelle-temperature-exterieure {
+    position:absolute;
+    left:20%;
+    top:59%;
+    width:18%;
+    height:4%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(10px,2vw,18px);
+    font-weight:bold;
+    z-index:25;
+}
+
+.widget-Frisquet .frisquet-temperature-exterieure {
+    position:absolute;
+    left:20%;
+    top:calc(63% + 2mm);
+    width:18%;
+    height:6%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(12px,2.5vw,23px);
+    font-weight:bold;
+    z-index:25;
+}
+
+/* Flamme de chauffe, à gauche du repère 18 h */
+.widget-Frisquet .frisquet-flamme {
+    position:absolute;
+    left:calc(48.5% - 4cm - 2mm);
+    top:calc(36.5% + 5mm);
+    width:9%;
+    height:9%;
+    transform:translate(-50%,-50%);
+    display:none;
+    z-index:45;
+    pointer-events:none;
+}
+.widget-Frisquet .frisquet-flamme svg {
+    display:block;
+    width:100%;
+    height:100%;
+}
+
+/* Consigne : grand affichage à la place des chiffres d'origine */
+.widget-Frisquet .frisquet-jour {
+    position:absolute;
+    left:37%;
+    top:45.5%;
+    width:23%;
+    height:4.5%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(24px,4.03vw,36px);
+    font-weight:bold;
+    letter-spacing:1px;
+    z-index:25;
+}
+
+/* Consigne en haut à droite */
+.widget-Frisquet .frisquet-consigne {
+    background:transparent;
+    left:63.9%;
+    top:14.5%;
+    width:20%;
+    height:8%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:clamp(12px,2.2vw,20px);
+    font-weight:bold;
+}
+
+.widget-Frisquet .frisquet-consigne::after {
+    content:"CONSIGNE";
+    position:absolute;
+    top:-55%;
+    left:0;
+    width:100%;
+    text-align:center;
+    font-size:clamp(8px,1.5vw,13px);
+    font-weight:bold;
+}
+
+
+
+/* Indicateur bleu du mode de fonctionnement */
+.widget-Frisquet .frisquet-indicateur-mode {
+    position:absolute;
+    left:71.7%;
+    width:12.5%;
+    height:4.8%;
+    background:#0878e8;
+    color:#ffffff;
+    border-radius:2px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:clamp(15px,2.25vw,21px);
+    font-weight:bold;
+    text-align:center;
+    white-space:nowrap;
+    z-index:30;
+    top:23.5%;
+    transition:top 0.25s ease;
+}
+
+
+
+/* Cercle provisoire de repérage */
+
+
+
+/* Programmation circulaire : 48 secteurs */
+.widget-Frisquet .frisquet-programmation {
+    position:absolute;
+    left:48.5%;
+    top:calc(36.5% + 5mm);
+    width:6cm;
+    height:6cm;
+    transform:translate(-50%,-50%);
+    z-index:41;
+    pointer-events:none;
+    overflow:visible;
+}
+
+.widget-Frisquet .frisquet-creneau {
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:0.31cm;
+    height:0.48cm;
+    margin-left:-0.155cm;
+    margin-top:-0.24cm;
+    background:#cbd3df;
+    clip-path:polygon(0 0,100% 0,85% 100%,15% 100%);
+    box-sizing:border-box;
+}
+
+.widget-Frisquet .frisquet-creneau.confort {
+    background:#07366b;
+}
+
+.widget-Frisquet .frisquet-creneau.reduit {
+    visibility:hidden;
+}
+
+@keyframes frisquet-clignotement {
+    0%, 49% { opacity:1; }
+    50%, 100% { opacity:0; }
+}
+
+.widget-Frisquet .frisquet-creneau.actif {
+    visibility:visible;
+    background:#07366b;
+    animation:frisquet-clignotement 1s steps(1,end) infinite;
+}
+
+
+.widget-Frisquet .frisquet-repere-heure {
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:0.04cm;
+    height:0.14cm;
+    margin-left:-0.02cm;
+    margin-top:-0.07cm;
+    background:#07366b;
+    border-radius:1px;
+}
+
+.widget-Frisquet .frisquet-heure-cadran {
+    position:absolute;
+    left:50%;
+    top:50%;
+    width:24px;
+    height:18px;
+    margin-left:-12px;
+    margin-top:-9px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#07366b;
+    font-size:clamp(9px,1.5vw,13px);
+    font-weight:bold;
+    white-space:nowrap;
+}
+
+/* Seconde vue : informations */
+.widget-Frisquet .frisquet-vue-infos {
+    display:none;
+    position:absolute;
+    inset:0;
+    z-index:40;
+}
+
+.widget-Frisquet .frisquet-vue-infos img {
+    display:block;
+    width:100%;
+    height:auto;
+}
+
+/* Liste dynamique des commandes visibles */
+.widget-Frisquet .frisquet-commandes-visibles {
+    position:absolute;
+    left:calc(5% + 30mm);
+    top:10%;
+    width:calc(70% - 25mm);
+    height:52%;
+    box-sizing:border-box;
+    padding:2%;
+    overflow-y:auto;
+    overflow-x:hidden;
+    background:transparent;
+    border-radius:8px;
+    z-index:42;
+}
+
+.widget-Frisquet .frisquet-info-ligne {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:4px;
+    padding:7px 3px;
+    color:#07366b;
+    font-size:clamp(10px,1.7vw,14px);
+    line-height:1.25;
+}
+
+.widget-Frisquet .frisquet-info-nom {
+    flex:1 1 50%;
+    min-width:0;
+    overflow-wrap:anywhere;
+}
+
+.widget-Frisquet .frisquet-info-valeur {
+    flex:0 1 auto;
+    min-width:0;
+    max-width:45%;
+    font-weight:bold;
+    text-align:right;
+    white-space:normal;
+    overflow-wrap:anywhere;
+}
+
+.widget-Frisquet .frisquet-schema.vue-infos > img {
+    visibility:hidden;
+}
+
+.widget-Frisquet .frisquet-schema.vue-infos > :not(.frisquet-vue-infos):not(img):not(.frisquet-alerte-logo) {
+    display:none !important;
+}
+
+.widget-Frisquet .frisquet-schema.vue-infos .frisquet-vue-infos {
+    display:block;
+}
+
+/* Zone invisible du bouton gauche sur la vue principale */
+.widget-Frisquet .frisquet-zone-i {
+    position:absolute;
+    left:25.9%;
+    top:84.5%;
+    width:8%;
+    height:10%;
+    transform:translate(-50%,-50%);
+    z-index:35;
+    cursor:pointer;
+}
+
+/* Lettre i superposée au bouton physique gauche */
+.widget-Frisquet .frisquet-info-i {
+    position:absolute;
+    left:25.9%;
+    top:84.5%;
+    width:8%;
+    height:10%;
+    transform:translate(-50%,-50%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#07366b;
+    font-size:34px;
+    font-weight:bold;
+    z-index:45;
+    pointer-events:none;
+}
+
+/* Zone cliquable de la maison sur la seconde vue */
+.widget-Frisquet .frisquet-zone-maison {
+    position:absolute;
+    left:73.6%;
+    top:64.4%;
+    width:10%;
+    height:14%;
+    transform:translate(-50%,-50%);
+    z-index:46;
+    cursor:pointer;
+}
+
+
+.widget-Frisquet .frisquet-info-i-retour {
+    pointer-events:auto;
+    cursor:pointer;
+}
+
+/* Masquer les cartes Jeedom déplacées vers la seconde façade */
+.eqLogic .cmd.cmd-widget.frisquet-commande-deplacee {
+    display:none !important;
+}
+
+/* Triangle d'alerte chaudière */
+.widget-Frisquet .frisquet-alerte-logo {
+    position: absolute;
+    left: calc(50% + 43mm);
+    top: calc(50% + 18mm);
+    width: 8%;
+    height: 8%;
+    transform: translate(-50%, -50%);
+    display: none;
+    z-index: 80;
+    pointer-events: none;
+}
+.widget-Frisquet .frisquet-alerte-logo.active {
+    display: block;
+    animation: frisquet-alerte-clignote 0.8s steps(2, start) infinite;
+}
+.widget-Frisquet .frisquet-alerte-logo svg {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+}
+@keyframes frisquet-alerte-clignote {
+    0%, 49% { opacity: 1; }
+    50%, 100% { opacity: 0; }
+}
+
+</style>
+
+<div class="frisquet-schema">
+
+    <img src="plugins/frisquetConnect/core/template/dashboard/frisquet/frisquet_thermostat_fond.png"
+         alt="Thermostat Frisquet">
+
+    <div class="frisquet-programmation"></div>
+
+
+    <div class="frisquet-periode"></div>
+
+    <div class="frisquet-lcd frisquet-heure">--:--</div>
+    <div class="frisquet-jour">---</div>
+
+    <div class="frisquet-zone-nom">--</div>
+
+    <div class="frisquet-lcd frisquet-temperature">
+        --,-°C
+    </div>
+
+    <div class="frisquet-libelle-temperature-exterieure">T ext</div>
+    <div class="frisquet-temperature-exterieure">--,-°C</div>
+
+    <div class="frisquet-flamme" aria-label="Chauffage en cours">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M35 2 C38 16 54 20 54 39 C54 53 44 62 31 62 C17 62 8 52 9 39 C10 28 18 21 24 13 C24 24 29 27 30 31 C36 23 37 13 35 2 Z"
+                  fill="#e00000"/>
+            <path d="M32 36 C39 43 40 48 35 54 C31 58 24 55 23 50 C22 45 27 40 32 36 Z"
+                  fill="#ff8a00"/>
+        </svg>
+    </div>
+
+    <div class="frisquet-lcd frisquet-consigne">
+        --,-°C
+    </div>
+
+
+    <div class="frisquet-indicateur-mode">AUTO</div>
+
+    <div class="frisquet-alerte-logo" title="Alerte chaudière" aria-label="Alerte chaudière">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M32 5 L61 56 H3 Z" fill="#e00000" stroke="#ffffff" stroke-width="3" stroke-linejoin="round"/>
+            <path d="M32 21 V38" stroke="#ffffff" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="32" cy="47" r="3.5" fill="#ffffff"/>
+        </svg>
+    </div>
+
+
+    <div class="frisquet-info-i">i</div>
+    <div class="frisquet-zone-i" title="Afficher les informations"></div>
+
+    <div class="frisquet-vue-infos">
+        <img src="plugins/frisquetConnect/core/template/dashboard/frisquet/frisquet_infos_fond.png"
+             alt="Informations chaudière Frisquet">
+        <div class="frisquet-commandes-visibles"></div>
+        <div class="frisquet-info-i frisquet-info-i-retour">i</div>
+        <div class="frisquet-zone-maison" title="Retour au thermostat"></div>
+    </div>
+
+</div>
+
+
+<script>
+
+(function(){
+    var facteur = parseFloat('#scale#');
+    if (!isFinite(facteur) || facteur <= 0) facteur = 1;
+    facteur = Math.min(Math.max(facteur, 0.25), 1);
+
+    var schema = $('.widget-Frisquet[data-cmd_id=#id#] .frisquet-schema').first();
+
+    if (schema.length) {
+        schema[0].style.zoom = facteur;
+    }
+})();
+
+
+
+/* Navigation entre thermostat et seconde vue */
+(function(){
+    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
+    var schema = widget.find('.frisquet-schema').first();
+
+    schema.on('click', '.frisquet-zone-i', function(){
+        schema.addClass('vue-infos');
+    });
+
+    schema.on('click', '.frisquet-info-i-retour', function(){
+        schema.removeClass('vue-infos');
+    });
+})();
+
+/* Chargement des commandes cochées Visible sur la seconde façade */
+(function(){
+    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
+    var schema = widget.find('.frisquet-schema').first();
+    var liste = schema.find('.frisquet-commandes-visibles').first();
+    var eqLogic = schema.closest('.eqLogic');
+    var chargementEnCours = false;
+
+    function actualiserCommandesVisibles() {
+        if (chargementEnCours) {
+            return;
+        }
+
+        chargementEnCours = true;
+
+        $.ajax({
+            type: 'POST',
+            url: 'plugins/frisquetConnect/core/ajax/frisquetConnect.ajax.php',
+            data: {
+                action: 'getVisibleCommands',
+                eqLogicId: '#eqLogic_id#'
+            },
+            dataType: 'json',
+            global: false,
+            success: function(data) {
+                if (data.state !== 'ok' ||
+                    !data.result ||
+                    !Array.isArray(data.result.commands)) {
+                    liste.empty().text('Impossible de charger les informations.');
+                    return;
+                }
+
+                liste.empty();
+
+                // Réafficher les anciennes commandes puis masquer celles toujours visibles.
+                eqLogic.find('.cmd.frisquet-commande-deplacee')
+                    .removeClass('frisquet-commande-deplacee');
+
+                data.result.commands.forEach(function(commande) {
+                    eqLogic.find('.cmd[data-cmd_id="' + commande.id + '"]')
+                        .not('.widget-Frisquet')
+                        .addClass('frisquet-commande-deplacee');
+                });
+
+                if (data.result.commands.length === 0) {
+                    liste.text('Aucune commande visible.');
+                    return;
+                }
+
+                data.result.commands.forEach(function(commande) {
+                    var ligne = $('<div>').addClass('frisquet-info-ligne');
+                    var nom = $('<span>')
+                        .addClass('frisquet-info-nom')
+                        .text(commande.name || '');
+                    var valeurTexte = String(
+                        commande.value === null || commande.value === undefined
+                            ? ''
+                            : commande.value
+                    );
+
+                    if (commande.unit) {
+                        valeurTexte += ' ' + commande.unit;
+                    }
+
+                    var valeur = $('<span>')
+                        .addClass('frisquet-info-valeur')
+                        .text(valeurTexte);
+
+                    ligne.append(nom, valeur);
+                    liste.append(ligne);
+                });
+            },
+            error: function() {
+                liste.empty().text('Erreur lors du chargement des informations.');
+            },
+            complete: function() {
+                chargementEnCours = false;
+            }
+        });
+    }
+
+    schema.on('click', '.frisquet-zone-i', actualiserCommandesVisibles);
+
+    // Chargement initial, puis actualisation périodique.
+    actualiserCommandesVisibles();
+
+    setInterval(function() {
+        actualiserCommandesVisibles();
+    }, 30000);
+})();
+
+jeedom.cmd.update['#id#'] = function(_options) {
+
+    var widget = $('.cmd[data-cmd_id=#id#]')
+        .closest('.eqLogic')
+        .find('.widget-Frisquet');
+
+    var valeur = _options.display_value;
+
+    switch('#name#') {
+
+        case 'Zone 1 - Température ambiante':
+            widget.find('.frisquet-temperature')
+                .text(String(valeur).replace('.', ',') + '°C');
+            break;
+
+
+        case 'Zone 1 - Sélecteur de fonctionnement':
+            var modes = {
+                '5': {top:'23.5%', texte:'AUTO', width:'12.5%', left:'67.6%'},
+                '6': {top:'35%', texte:'☼', width:'8.3%', left:'71.7%'},
+                '7': {top:'44.5%', texte:'☾', width:'8.3%', left:'71.7%'},
+                '8': {top:'54%', texte:'❄', width:'8.3%', left:'71.7%'}
+            };
+            var mode = modes[String(valeur)];
+            if (mode) {
+                widget.find('.frisquet-indicateur-mode')
+                    .css({top: mode.top, width: mode.width, left: mode.left})
+                    .text(mode.texte);
+            }
+            break;
+
+        case 'Zone 1 - Température cible appliquée (CAMB)':
+            widget.find('.frisquet-consigne')
+                .text(String(valeur).replace('.', ',') + '°C');
+            break;
+
+    }
+};
+
+/* Initialisation de la commande */
+jeedom.cmd.update['#id#']({
+    display_value:'#state#'
+});
+
+
+/* Résolution dynamique des commandes Frisquet */
+
+/* État partagé entre les différentes instances du widget */
+window.frisquetCommandesEtatParEqLogic =
+    window.frisquetCommandesEtatParEqLogic || {};
+
+if (!window.frisquetCommandesEtatParEqLogic['#eqLogic_id#']) {
+    window.frisquetCommandesEtatParEqLogic['#eqLogic_id#'] = {
+        callbacks: [],
+        chargement: false,
+        ids: null
+    };
+}
+
+function avecCommandesFrisquet(callback) {
+    var etat = window.frisquetCommandesEtatParEqLogic['#eqLogic_id#'];
+
+    if (etat.ids !== null) {
+        callback(etat.ids);
+        return;
+    }
+
+    etat.callbacks.push(callback);
+
+    if (etat.chargement) return;
+
+    etat.chargement = true;
+
+    jeedom.eqLogic.getCmd({
+        id: #eqLogic_id#,
+        success: function(commandes) {
+            if (commandes && commandes.result) {
+                commandes = commandes.result;
+            }
+
+            var ids = {};
+
+            if (Array.isArray(commandes)) {
+                commandes.forEach(function(commande) {
+                    if (commande.logicalId && commande.id) {
+                        ids[commande.logicalId] = Number(commande.id);
+                    }
+                });
+            }
+
+            etat.ids = ids;
+            etat.chargement = false;
+
+            var callbacks = etat.callbacks.slice();
+            etat.callbacks = [];
+
+            callbacks.forEach(function(fn) {
+                fn(ids);
+            });
+        },
+        error: function(error) {
+            console.error('Frisquet : impossible de récupérer les commandes', error);
+            etat.callbacks = [];
+            etat.chargement = false;
+        }
+    });
+}
+
+/* Affichage du nom de zone, de la température extérieure et de la flamme */
+(function() {
+    var widget = $('.widget-Frisquet[data-eqlogic_id="#eqLogic_id#"]:visible').first();
+    if (!widget.length || widget.data('frisquet-ajouts-initialises')) return;
+    widget.data('frisquet-ajouts-initialises', true);
+
+    widget.find('.frisquet-flamme').hide();
+
+    function extraire(valeur) {
+        if (valeur && typeof valeur === 'object') {
+            if (valeur.result !== undefined) valeur = valeur.result;
+            else if (valeur.display_value !== undefined) valeur = valeur.display_value;
+            else if (valeur.value !== undefined) valeur = valeur.value;
+        }
+        return valeur;
+    }
+
+    function nombre(valeur) {
+        valeur = extraire(valeur);
+        if (valeur === null || valeur === undefined || valeur === '') return null;
+        var n = parseFloat(String(valeur).replace(',', '.'));
+        return isFinite(n) ? n : null;
+    }
+
+    function afficherTemperature(element, valeur) {
+        var n = nombre(valeur);
+        widget.find(element).text(
+            n === null ? '--,-°C' : n.toFixed(1).replace('.', ',') + '°C'
+        );
+    }
+
+    avecCommandesFrisquet(function(ids) {
+        var correspondances = [
+            {
+                logicalId: 'zone_1_nom',
+                traiter: function(v) {
+                    v = extraire(v);
+                    var widgetActuel = $('.widget-Frisquet[data-eqlogic_id="#eqLogic_id#"]:visible').first();
+                    if (!widgetActuel.length) return;
+
+                    widgetActuel.find('.frisquet-zone-nom').text(
+                        v === null || v === undefined || v === '' ? '--' : String(v)
+                    );
+                }
+            },
+            {
+                logicalId: 'outdoor_temperature',
+                traiter: function(v) {
+                    afficherTemperature('.frisquet-temperature-exterieure', v);
+                }
+            },
+            {
+                logicalId: 'visualisation_marche_bruleur',
+                traiter: function(v) {
+                    v = extraire(v);
+                    var allumee = (v === 1 || v === '1' || v === true);
+                    var widgetActuel = $('.widget-Frisquet[data-eqlogic_id="#eqLogic_id#"]:visible').first();
+                    if (!widgetActuel.length) return;
+                    widgetActuel.find('.frisquet-flamme').toggle(allumee);
+                }
+            }
+        ];
+
+        correspondances.forEach(function(item) {
+            var id = ids[item.logicalId];
+            if (!id) {
+                console.warn('Frisquet : commande introuvable : ' + item.logicalId);
+                return;
+            }
+
+            jeedom.cmd.addUpdateFunction(id, function(options) {
+                item.traiter(options);
+            });
+
+            jeedom.cmd.execute({
+                id: id,
+                notify: false,
+                success: function(resultat) {
+                    item.traiter(resultat);
+                },
+                error: function(error) {
+                    console.warn('Frisquet : lecture impossible : ' + item.logicalId, error);
+                }
+            });
+        });
+    });
+})();
+
+/* Gestion du sélecteur et de la période de chauffage */
+
+(function(){
+
+    var widget = $('.cmd[data-cmd_id=#id#]')
+        .closest('.eqLogic')
+        .find('.widget-Frisquet');
+
+    var selecteurCourant = null;
+    var chauffageCourant = '';
+
+    function actualiserIndicateurs() {
+        var modes = {
+            '5': {top:'23.5%', texte:'AUTO', width:'12.5%', left:'67.6%'},
+            '6': {top:'35%', texte:'☼', width:'8.3%', left:'71.7%'},
+            '7': {top:'44.5%', texte:'☾', width:'8.3%', left:'71.7%'},
+            '8': {top:'54%', texte:'❄', width:'8.3%', left:'71.7%'}
+        };
+
+        if (selecteurCourant !== null) {
+            var mode = modes[String(selecteurCourant)];
+            if (mode) {
+                widget.find('.frisquet-indicateur-mode')
+                    .css({top: mode.top, width: mode.width, left: mode.left})
+                    .text(mode.texte);
+            }
+        }
+
+        var symbole = '';
+        var selecteur = String(selecteurCourant);
+
+        if (selecteur === '6') {
+            symbole = '☼';
+        } else if (selecteur === '7') {
+            symbole = '☾';
+        } else if (selecteur === '8') {
+            symbole = '❄';
+        } else if (selecteur === '5') {
+            var periode = String(chauffageCourant).toLowerCase();
+
+            if (periode.indexOf('confort') !== -1) {
+                symbole = '☼';
+            } else if (periode.indexOf('réduit') !== -1 ||
+                       periode.indexOf('reduit') !== -1) {
+                symbole = '☾';
+            } else if (periode.indexOf('gel') !== -1) {
+                symbole = '❄';
+            }
+        }
+
+        widget.find('.frisquet-periode').text(symbole);
+    }
+
+    function valeurRetour(resultat) {
+        if (resultat && typeof resultat === 'object' &&
+            resultat.result !== undefined) {
+            return resultat.result;
+        }
+        return resultat;
+    }
+
+    function majSelecteur(valeur) {
+        selecteurCourant = String(valeur).replace(/\.0$/, '');
+        actualiserIndicateurs();
+    }
+
+    function majChauffage(valeur) {
+        chauffageCourant = String(valeur);
+        actualiserIndicateurs();
+    }
+
+    avecCommandesFrisquet(function(ids) {
+        if (!ids.zone_1_selecteur || !ids.zone_1_mode_chauffage) {
+            console.warn('Frisquet : commande de sélecteur ou de chauffage introuvable');
+            return;
+        }
+
+        /* Mises à jour en direct */
+        jeedom.cmd.addUpdateFunction(ids.zone_1_selecteur, function(options) {
+            majSelecteur(options.display_value);
+        });
+
+        jeedom.cmd.addUpdateFunction(ids.zone_1_mode_chauffage, function(options) {
+            majChauffage(options.display_value);
+        });
+
+        /* Lecture des valeurs actuelles au chargement */
+        jeedom.cmd.execute({
+            id: ids.zone_1_selecteur,
+            notify: false,
+            success: function(resultat) {
+                majSelecteur(valeurRetour(resultat));
+            }
+        });
+
+        jeedom.cmd.execute({
+            id: ids.zone_1_mode_chauffage,
+            notify: false,
+            success: function(resultat) {
+                majChauffage(valeurRetour(resultat));
+            }
+        });
+    });
+
+})();
+
+/* Horloge */
+(function(){
+
+    var widget = $('.cmd[data-cmd_id=#id#]')
+        .closest('.eqLogic')
+        .find('.widget-Frisquet');
+
+    function actualiserHeure() {
+        var maintenant = new Date();
+        var heure = String(maintenant.getHours()).padStart(2,'0');
+        var minute = String(maintenant.getMinutes()).padStart(2,'0');
+        var jours = ['DIM','LUN','MAR','MER','JEU','VEN','SAM'];
+
+        widget.find('.frisquet-heure').text(heure + ':' + minute);
+        widget.find('.frisquet-jour').text(jours[maintenant.getDay()]);
+    }
+
+    actualiserHeure();
+    setInterval(actualiserHeure,30000);
+
+})();
+
+
+
+/* Création des 48 secteurs et des heures */
+(function(){
+    var widget = $('.cmd[data-cmd_id=#id#]')
+        .closest('.eqLogic')
+        .find('.widget-Frisquet');
+
+    var cercle = widget.find('.frisquet-programmation');
+    if (!cercle.length || cercle.children().length) return;
+
+    for (var i = 0; i < 48; i++) {
+        var angle = i * 7.5 + 3.75;
+        $('<div class="frisquet-creneau reduit"></div>').css({
+            transform: 'rotate(' + angle + 'deg) translateY(-2.72cm)'
+        }).appendTo(cercle);
+    }
+
+    var heures = ['24','2','4','6','8','10','12','14','16','18','20','22'];
+
+    heures.forEach(function(heure, i) {
+        var angle = i * 30;
+        $('<div class="frisquet-heure-cadran"></div>')
+            .text(heure)
+            .css({
+                transform: 'rotate(' + angle + 'deg) translateY(-3.25cm) rotate(' + (-angle) + 'deg)'
+            })
+            .appendTo(cercle);
+    });
+
+    for (var i = 0; i < 12; i++) {
+        var angle = i * 30 + 15;
+        $('<div class="frisquet-repere-heure"></div>')
+            .css({
+                transform: 'rotate(' + angle + 'deg) translateY(-3.08cm)'
+            })
+            .appendTo(cercle);
+    }
+})();
+
+
+/* Programmation réelle de la zone 1 */
+(function(){
+    var widget = $('.cmd[data-cmd_id=#id#]')
+        .closest('.eqLogic')
+        .find('.widget-Frisquet');
+
+    var cercle = widget.find('.frisquet-programmation');
+
+    function actualiserQuartierActuel() {
+        var maintenant = new Date();
+        var index = maintenant.getHours() * 2 +
+                    (maintenant.getMinutes() >= 30 ? 1 : 0);
+
+        var creneaux = cercle.find('.frisquet-creneau');
+        creneaux.removeClass('actif');
+
+        var creneauActuel = creneaux.eq(index);
+        creneauActuel.addClass('actif');
+    }
+
+    function actualiserProgrammation(valeur) {
+        if (valeur && typeof valeur === 'object' &&
+            valeur.result !== undefined) {
+            valeur = valeur.result;
+        }
+
+        if (typeof valeur === 'string') {
+            try {
+                valeur = JSON.parse(valeur);
+            } catch(e) {
+                console.error('Frisquet : JSON de programmation invalide', e);
+                return;
+            }
+        }
+
+        if (!Array.isArray(valeur)) return;
+
+        var jour = new Date().getDay();
+        var programmationJour = valeur.find(function(element) {
+            return Number(element.jour) === jour;
+        });
+
+        if (!programmationJour ||
+            !Array.isArray(programmationJour.plages) ||
+            programmationJour.plages.length !== 48) {
+            console.error('Frisquet : programmation du jour invalide');
+            return;
+        }
+
+        cercle.find('.frisquet-creneau').each(function(i) {
+            var confort = Number(programmationJour.plages[i]) === 1;
+            $(this)
+                .toggleClass('confort', confort)
+                .toggleClass('reduit', !confort);
+        });
+
+        actualiserQuartierActuel();
+    }
+
+    setInterval(actualiserQuartierActuel, 1000);
+
+    avecCommandesFrisquet(function(ids) {
+        if (!ids.zone_1_programmation_json) {
+            console.warn('Frisquet : commande de programmation introuvable');
+            return;
+        }
+
+        jeedom.cmd.addUpdateFunction(ids.zone_1_programmation_json, function(options) {
+            actualiserProgrammation(options.display_value);
+        });
+
+        jeedom.cmd.execute({
+            id: ids.zone_1_programmation_json,
+            notify: false,
+            success: function(resultat) {
+                actualiserProgrammation(resultat);
+            }
+        });
+    });
+})();
+
+
+
+/* Affichage du triangle d'alerte chaudière */
+(function() {
+    var widget = $('.cmd[data-cmd_id=#id#]')
+        .closest('.eqLogic')
+        .find('.widget-Frisquet');
+
+    function appliquerAlerte(valeur) {
+        if (valeur && typeof valeur === 'object') {
+            if (valeur.result !== undefined) valeur = valeur.result;
+            else if (valeur.display_value !== undefined) valeur = valeur.display_value;
+            else if (valeur.value !== undefined) valeur = valeur.value;
+        }
+        var v = String(valeur).trim().toLowerCase();
+        widget.find('.frisquet-alerte-logo').toggleClass(
+            'active', v === '1' || v === 'true' || v === 'oui'
+        );
+    }
+
+    avecCommandesFrisquet(function(ids) {
+        if (!ids.alarms_present) {
+            console.warn('Frisquet : commande alarms_present introuvable');
+            return;
+        }
+
+        jeedom.cmd.addUpdateFunction(ids.alarms_present, function(options) {
+            appliquerAlerte(options.display_value);
+        });
+
+        jeedom.cmd.execute({
+            id: ids.alarms_present,
+            notify: false,
+            success: function(resultat) {
+                appliquerAlerte(resultat);
+            }
+        });
+    });
+})();
+
+/* Eviter les doublons */
+setTimeout(function(){
+
+    var widgets = $('.cmd[data-cmd_id=#id#]')
+        .closest('.eqLogic')
+        .find('.widget-Frisquet');
+
+    if(widgets.length > 1){
+        widgets.not(':first').hide();
+    }
+
+},100);
+
+</script>
+</div>

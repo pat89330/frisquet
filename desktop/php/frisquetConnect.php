@@ -23,6 +23,12 @@ $eqLogics = eqLogic::byType('frisquetConnect');
                 <br />
                 <span>{{Ajouter un équipement}}</span>
             </div>
+
+            <div class="cursor eqLogicAction logoSecondary" data-action="gotoPluginConf">
+                <i class="fas fa-wrench"></i>
+                <br />
+                <span>{{Configuration}}</span>
+            </div>
         </div>
 
         <div class="panel">
@@ -129,11 +135,26 @@ $eqLogics = eqLogic::byType('frisquetConnect');
                         <div class="form-group">
                             <label class="col-sm-4 control-label">{{Mot de passe}}</label>
                             <div class="col-sm-6">
-                                <input type="password"
-                                       class="form-control"
-                                       id="frisquet_password"
-                                       autocomplete="new-password"
-                                       placeholder="{{Laisser vide pour conserver le mot de passe}}" />
+                                <div class="input-group">
+                                    <input type="password"
+                                           class="form-control"
+                                           id="frisquet_password"
+                                           autocomplete="new-password"
+                                           placeholder="{{Laisser vide pour conserver le mot de passe}}" />
+                                    <span class="input-group-btn">
+                                        <button type="button"
+                                                class="btn btn-default frisquet_toggle_password"
+                                                title="{{Afficher le mot de passe}}"
+                                                aria-label="{{Afficher le mot de passe}}">
+                                            <i class="fas fa-eye"></i>
+                                        </button>
+                                    </span>
+                                </div>
+                                <button type="button"
+                                        class="btn btn-primary btn-sm frisquet_btn_save_password"
+                                        style="margin-top:8px;">
+                                    <i class="fas fa-lock"></i> {{Enregistrer le mot de passe}}
+                                </button>
                                 <span class="help-block">
                                     {{Le mot de passe sera chiffré avant son stockage.}}
                                 </span>
@@ -162,12 +183,100 @@ $eqLogics = eqLogic::byType('frisquetConnect');
                             </div>
                         </div>
 
-                        <div class="alert alert-info">
+                        <div class="form-group">
+                            <label class="col-sm-4 control-label">{{Widget thermostat Frisquet}}</label>
+                            <div class="col-sm-6">
+                                <input type="checkbox"
+                                       class="eqLogicAttr"
+                                       data-l1key="configuration"
+                                       data-l2key="widgetEnabled"
+                                       checked />
+                                <span class="help-block">
+                                    {{Afficher le thermostat graphique sur le dashboard. Décocher pour conserver l'affichage standard des commandes Jeedom.}}
+                                </span>
+                            </div>
+                        </div>
+
+                        <div id="frisquet_connection_status" class="alert alert-info">
                             <i class="fas fa-info-circle"></i>
-                            {{La connexion à Frisquet n'est pas encore activée. Aucun échange avec la chaudière n'est effectué.}}
+                            <span>{{Connexion au service Frisquet pas encore vérifiée.}}</span>
                         </div>
 
                     </fieldset>
+
+                    <fieldset>
+                        <legend>{{Visualisation marche brûleur}}</legend>
+
+                        <div class="form-group">
+                            <label class="col-sm-4 control-label">{{Commande d'état du brûleur}}</label>
+                            <div class="col-sm-6">
+                                <input type="hidden"
+                                       class="eqLogicAttr"
+                                       data-l1key="configuration"
+                                       data-l2key="burnerStatusCmdId"
+                                       id="frisquet_burner_status_cmd_id" />
+                                <input type="hidden"
+                                       class="eqLogicAttr"
+                                       data-l1key="configuration"
+                                       data-l2key="burnerStatusCmdName" />
+                                <div class="input-group">
+                                    <input type="text"
+                                           class="form-control"
+                                           id="frisquet_burner_status_cmd_name"
+                                           readonly
+                                           placeholder="{{Aucune commande sélectionnée}}" />
+                                    <span class="input-group-btn">
+                                        <button type="button"
+                                                class="btn btn-default frisquet_select_burner_status_cmd">
+                                            <i class="fas fa-list"></i> {{Choisir}}
+                                        </button>
+                                    </span>
+                                </div>
+                                <span class="help-block">
+                                    {{Sélectionnez une commande information binaire (0/1) dans l'arborescence Jeedom.}}
+                                    {{La flamme sera affichée uniquement lorsque cette commande vaut 1.}}
+                                </span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>{{Capteur local — température extérieure}}</legend>
+
+                        <div class="form-group">
+                            <label class="col-sm-4 control-label">{{Commande source de température}}</label>
+                            <div class="col-sm-6">
+                                <input type="hidden"
+                                       class="eqLogicAttr"
+                                       data-l1key="configuration"
+                                       data-l2key="outdoorTemperatureCmdId"
+                                       id="frisquet_outdoor_temperature_cmd_id" />
+                                <input type="hidden"
+                                       class="eqLogicAttr"
+                                       data-l1key="configuration"
+                                       data-l2key="outdoorTemperatureCmdName" />
+                                <div class="input-group">
+                                    <input type="text"
+                                           class="form-control"
+                                           id="frisquet_outdoor_temperature_cmd_name"
+                                           readonly
+                                           placeholder="{{Aucune commande sélectionnée}}" />
+                                    <span class="input-group-btn">
+                                        <button type="button"
+                                                class="btn btn-default frisquet_select_outdoor_temperature_cmd">
+                                            <i class="fas fa-list"></i> {{Choisir}}
+                                        </button>
+                                    </span>
+                                </div>
+                                <span class="help-block">
+                                    {{Sélectionnez une commande information numérique dans l'arborescence Jeedom.}}
+                                    {{La valeur API Frisquet reste prioritaire lorsqu'elle est disponible.}}
+                                    {{Le capteur local est utilisé en secours, indépendamment de la connexion Frisquet.}}
+                                </span>
+                            </div>
+                        </div>
+                    </fieldset>
+
                 </form>
             </div>
 

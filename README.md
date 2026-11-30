@@ -15,7 +15,7 @@ Le plugin est strictement en lecture seule :
 - Lecture des informations des zones de chauffage.
 - Lecture des informations relatives à l'eau chaude sanitaire (ECS).
 - Lecture des alertes et des consommations.
-- Actualisation automatique à l'enregistrement de l'équipement et toutes les 15 minutes.
+- Actualisation automatique par le cron natif Jeedom, avec un cycle de 15 minutes par équipement.
 
 **Aucune commande de pilotage de la chaudière n'est proposée.**
 
@@ -39,22 +39,28 @@ Les opérations réalisées sont :
 4. Lecture des consommations.
 5. Mise à jour des commandes d'information Jeedom.
 
-Une première actualisation est lancée automatiquement à l'enregistrement de l'équipement, si celui-ci est activé et correctement configuré et qu'aucune donnée n'a encore été récupérée.
+Lorsqu'un équipement est enregistré ou réactivé, et qu'il est correctement configuré, un cycle automatique de 15 minutes est initialisé.
 
-Le cron `cron15()` actualise ensuite automatiquement les équipements activés et correctement configurés toutes les 15 minutes.
+Le plugin utilise la méthode native `cron()` de Jeedom. Le moteur cron de Jeedom appelle cette méthode périodiquement ; le plugin vérifie alors l'échéance propre à chaque équipement et effectue une actualisation API toutes les 15 minutes.
+
+La fonctionnalité Cron du plugin doit être activée dans la configuration Jeedom pour permettre ces actualisations automatiques. Elle peut être désactivée sans désactiver l'équipement.
 
 ## 4. Informations récupérées
 
 ### Installation et chaudière
 
-Selon les informations effectivement fournies par l'API :
+Selon les informations effectivement fournies par l'API, complétées si nécessaire par les sources Jeedom locales :
+
 - Nom et identifiant de l'installation.
 - Modèle, gamme et puissance de la chaudière.
 - Fuseau horaire.
 - Informations générales de fonctionnement.
-- Température extérieure, lorsqu'elle est disponible.
+- Température extérieure : valeur issue de l'API Frisquet lorsqu'elle est disponible, sinon lecture d'une commande de capteur extérieur Jeedom configurable.
+- État de marche du brûleur, lu depuis une commande binaire Jeedom configurable.
 - Mode vacances.
 - Date de dernière actualisation.
+
+La température extérieure et l'état du brûleur sont indépendants de la connexion au cloud Frisquet.
 
 ### Zones de chauffage
 
@@ -129,7 +135,7 @@ Les vérifications ont notamment porté sur :
 - La conversion des températures.
 - Le filtrage de données sensibles.
 - Le stockage chiffré du mot de passe.
-- L'actualisation initiale à l'enregistrement et l'actualisation périodique par cron.
+- L'initialisation du cycle à l'enregistrement et l'actualisation périodique par le cron natif Jeedom.
 
 Les lectures API ont été vérifiées avec une chaudière réelle. Les données peuvent toutefois varier selon l'installation et les informations effectivement exposées par Frisquet Connect.
 
@@ -138,9 +144,20 @@ Les lectures API ont été vérifiées avec une chaudière réelle. Les données
 1. Installer le plugin dans Jeedom.
 2. Activer le plugin.
 3. Créer un équipement Frisquet Connect.
-4. Renseigner l'adresse e-mail du compte Frisquet Connect.
-5. Enregistrer le mot de passe dans le champ prévu à cet effet.
-6. Enregistrer l'équipement activé et correctement configuré. La première actualisation sera lancée automatiquement, puis répétée toutes les 15 minutes.
+4. Renseigner l'adresse e-mail de votre compte Frisquet Connect dans la fiche de l'équipement.
+5. Renseigner le mot de passe du compte dans le champ prévu à cet effet, puis enregistrer l'équipement.
+6. Activer l'équipement. Le cycle automatique démarre avec une première échéance de 15 minutes.
+7. Vérifier que la fonctionnalité Cron du plugin est activée dans la configuration Jeedom.
+
+### Widget thermostat graphique (facultatif)
+
+Le plugin propose un widget graphique permettant de visualiser le thermostat Frisquet directement sur le dashboard Jeedom.
+
+Ce widget est facultatif. Il peut être activé ou désactivé à tout moment depuis la fiche de l'équipement, grâce à l'option « Widget thermostat Frisquet ».
+
+Lorsque le widget est désactivé, les commandes concernées retrouvent leur affichage standard Jeedom. Les informations, les valeurs et l'historique restent inchangés.
+
+L'utilisation du plugin ne nécessite donc pas l'affichage du widget graphique.
 
 Les commandes affichées dépendent des informations disponibles pour l'installation.
 

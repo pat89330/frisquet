@@ -68,7 +68,7 @@ try {
 
     $action = $_POST['action'] ?? null;
 
-    if (!is_string($action) || !in_array($action, array('savePassword', 'getPasswordStatus'), true)) {
+    if (!is_string($action) || !in_array($action, array('savePassword', 'getPasswordStatus', 'getPassword', 'getVisibleCommands'), true)) {
         throw new Exception('Aucune méthode correspondante.');
     }
 
@@ -84,6 +84,53 @@ try {
         throw new Exception('Équipement Frisquet introuvable.');
     }
 
+    // Renvoyer uniquement les commandes d'information cochées "Visible".
+    if ($action === 'getVisibleCommands') {
+        $visibleCommands = $eqLogic->getCmd('info', null, true);
+        $result = array();
+
+        foreach ($visibleCommands as $cmd) {
+            if (!is_object($cmd)) {
+                continue;
+            }
+
+            // Ces deux commandes restent visibles pour le fonctionnement du widget,
+            // mais ne doivent pas apparaître sur la seconde façade.
+            if (in_array((string) $cmd->getLogicalId(), array('zone_1_temperature', 'zone_1_consigne_regulation'), true)) {
+                continue;
+            }
+
+            try {
+                $value = $cmd->execCmd();
+            } catch (Throwable $e) {
+                $value = '';
+            }
+
+            if (is_array($value) || is_object($value)) {
+                $value = json_encode($value, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            } elseif (is_bool($value)) {
+                $value = $value ? '1' : '0';
+            } elseif ($value === null) {
+                $value = '';
+            } elseif (!is_scalar($value)) {
+                $value = '';
+            } else {
+                $value = (string) $value;
+            }
+
+            $result[] = array(
+                'id' => (int) $cmd->getId(),
+                'logicalId' => (string) $cmd->getLogicalId(),
+                'name' => (string) $cmd->getName(),
+                'value' => $value,
+                'unit' => (string) $cmd->getUnite()
+            );
+        }
+
+        ajax::success(array('commands' => $result));
+        return;
+    }
+
     // Ne renvoyer que les états du mot de passe et de l'authentification.
     // La valeur du mot de passe n'est jamais transmise.
     if ($action === 'getPasswordStatus') {
@@ -96,6 +143,24 @@ try {
             'authenticationStatus' => is_string($authStatus) ? $authStatus : ''
         ));
         return;
+    }
+
+    // Révéler le mot de passe enregistré uniquement à l'administrateur connecté.
+    if ($action === 'getPassword') {
+        try {
+            $savedPassword = $eqLogic->getFrisquetPassword();
+
+            if (!is_string($savedPassword) || $savedPassword === '') {
+                throw new Exception('Mot de passe indisponible.');
+            }
+
+            ajax::success(array('password' => $savedPassword));
+            unset($savedPassword);
+            return;
+        } catch (Throwable $e) {
+            unset($savedPassword);
+            throw new Exception('Impossible de récupérer le mot de passe enregistré.');
+        }
     }
 
     $password = $_POST['password'] ?? null;

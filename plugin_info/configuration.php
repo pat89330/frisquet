@@ -15,30 +15,9 @@ if (!isConnect()) {
             <i class="fas fa-key"></i> {{Connexion Frisquet Connect}}
         </legend>
 
-        <div class="form-group">
-            <label class="col-lg-4 control-label">Adresse e-mail Frisquet</label>
-            <div class="col-lg-4">
-                <input
-                    class="configKey form-control"
-                    data-l1key="email"
-                    type="email"
-                    placeholder="Adresse e-mail de votre compte Frisquet"
-                    autocomplete="off"
-                />
-            </div>
-        </div>
-
-        <div class="form-group">
-            <label class="col-lg-4 control-label">Mot de passe Frisquet</label>
-            <div class="col-lg-4">
-                <input
-                    class="configKey form-control"
-                    data-l1key="password"
-                    type="password"
-                    placeholder="Mot de passe de votre compte Frisquet"
-                    autocomplete="new-password"
-                />
-            </div>
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i>
+            {{Les identifiants de votre compte Frisquet se renseignent directement dans la fiche de chaque équipement Frisquet Connect.}}
         </div>
     </fieldset>
 </form>

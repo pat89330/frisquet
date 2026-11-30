@@ -8,7 +8,7 @@
     "licence": "AGPL",
     "author": "Pat89",
     "require": "4.4",
-    "category": "heating",
+    "category": "wellness",
     "hasDependency": false,
     "hasOwnDeamon": false,
     "display": "panel",
