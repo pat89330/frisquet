@@ -46,7 +46,35 @@ data-eqLogic_id="#eqLogic_id#">
     z-index:25;
 }
 
+/* Pictogrammes centraux Confort et Réduit */
+.widget-Frisquet .frisquet-periode svg {
+    display:block;
+    width:clamp(26px,3.75vw,36px);
+    height:clamp(26px,3.75vw,36px);
+    overflow:visible;
+}
+
+.widget-Frisquet .frisquet-periode.derogation-active {
+    animation:frisquet-clignotement 1s steps(1,end) infinite;
+}
+
+
 /* Horloge */
+.widget-Frisquet .frisquet-mode-label {
+    position:absolute;
+    left:calc(60% + 45mm);
+    top:calc(31% - 7mm);
+    width:8%;
+    height:11%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#07366b;
+    font-size:20px;
+    font-weight:bold;
+}
+
+
 .widget-Frisquet .frisquet-heure {
     background:transparent;
     left:37%;
@@ -144,6 +172,21 @@ data-eqLogic_id="#eqLogic_id#">
     height:100%;
 }
 
+/* Température d'eau, affichée uniquement avec la flamme */
+.widget-Frisquet .frisquet-temperature-eau {
+    position:absolute;
+    left:calc(48.5% - 4cm - 2mm);
+    top:calc(36.5% + 5mm + 6%);
+    transform:translate(-50%,-50%);
+    display:none;
+    color:#07366b;
+    font-size:clamp(8px,1.2vw,11px);
+    font-weight:bold;
+    white-space:nowrap;
+    z-index:45;
+    pointer-events:none;
+}
+
 /* Consigne : grand affichage à la place des chiffres d'origine */
 .widget-Frisquet .frisquet-jour {
     position:absolute;
@@ -160,6 +203,34 @@ data-eqLogic_id="#eqLogic_id#">
     font-weight:bold;
     letter-spacing:1px;
     z-index:25;
+}
+
+/* Indicateur Boost : sous le jour, rouge et clignotant */
+.widget-Frisquet .frisquet-indicateur-boost {
+    position:absolute;
+    left:37%;
+    top:50.2%;
+    width:23%;
+    height:5%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    color:#e00000;
+    font-size:clamp(18px,3.2vw,29px);
+    font-weight:900;
+    letter-spacing:1.5px;
+    text-shadow:0 0 2px rgba(255,255,255,0.9);
+    z-index:26;
+    pointer-events:none;
+        transform: translate(1mm, 2mm);
+    }
+.widget-Frisquet .frisquet-indicateur-boost.actif {
+    display:flex;
+    animation:frisquet-boost-clignotement 0.8s steps(1,end) infinite;
+}
+@keyframes frisquet-boost-clignotement {
+    0%, 49% { opacity:1; }
+    50%, 100% { opacity:0.12; }
 }
 
 /* Consigne en haut à droite */
@@ -189,28 +260,87 @@ data-eqLogic_id="#eqLogic_id#">
 
 
 
-/* Indicateur bleu du mode de fonctionnement */
-.widget-Frisquet .frisquet-indicateur-mode {
+/* Colonne fixe des cinq modes */
+.widget-Frisquet .frisquet-mode-item {
     position:absolute;
-    left:71.7%;
-    width:12.5%;
     height:4.8%;
-    background:#0878e8;
-    color:#ffffff;
-    border-radius:2px;
     display:flex;
     align-items:center;
     justify-content:center;
+    color:#07366b;
     font-size:clamp(15px,2.25vw,21px);
     font-weight:bold;
     text-align:center;
     white-space:nowrap;
     z-index:30;
-    top:23.5%;
-    transition:top 0.25s ease;
+    pointer-events:none;
+}
+
+.widget-Frisquet .frisquet-mode-prog,
+.widget-Frisquet .frisquet-mode-auto {
+    left:67.6%;
+    width:12.5%;
+}
+
+.widget-Frisquet .frisquet-mode-confort,
+.widget-Frisquet .frisquet-mode-reduit,
+.widget-Frisquet .frisquet-mode-gel {
+    left:71.7%;
+    width:8.3%;
+}
+
+.widget-Frisquet .frisquet-mode-prog { top:23.5%; }
+.widget-Frisquet .frisquet-mode-auto { top:30.5%; }
+.widget-Frisquet .frisquet-mode-confort { top:37.5%; }
+.widget-Frisquet .frisquet-mode-reduit { top:44.5%; }
+.widget-Frisquet .frisquet-mode-gel { top:51.5%; }
+
+.widget-Frisquet .frisquet-mode-item.actif {
+    animation:frisquet-clignotement 1s steps(1,end) infinite;
 }
 
 
+
+/* Sélection locale des modes avec le bouton M */
+.widget-Frisquet .frisquet-mode-label {
+    cursor:pointer;
+    z-index:60;
+    pointer-events:auto;
+}
+.widget-Frisquet .frisquet-mode-item.selection-validee {
+    color:#e58a00;
+    text-decoration:underline;
+    animation:none;
+}
+.widget-Frisquet .frisquet-selection-en-cours .frisquet-mode-item.actif {
+    animation:none;
+    opacity:0.45;
+}
+.widget-Frisquet .frisquet-selection-en-cours .frisquet-mode-item.selection-provisoire {
+    animation:frisquet-clignotement 1s steps(1,end) infinite;
+    color:#e58a00;
+    opacity:1;
+}
+
+/* Zone cliquable du bouton OK */
+.widget-Frisquet .frisquet-zone-ok,
+.widget-Frisquet .frisquet-zone-ok-consigne,
+.widget-Frisquet .frisquet-zone-ok-prog {
+    position:absolute;
+    left:calc(72.9% + 3mm);
+    top:calc(83.3% + 2mm);
+    width:12%;
+    height:10%;
+    transform:translate(-50%,-50%);
+    z-index:60;
+    cursor:pointer;
+    background:transparent;
+    -webkit-tap-highlight-color:transparent;
+}
+
+.widget-Frisquet .frisquet-zone-ok-prog {
+    display:none;
+}
 
 /* Cercle provisoire de repérage */
 
@@ -243,7 +373,7 @@ data-eqLogic_id="#eqLogic_id#">
 }
 
 .widget-Frisquet .frisquet-creneau.confort {
-    background:#07366b;
+    background:#e53935;
 }
 
 .widget-Frisquet .frisquet-creneau.reduit {
@@ -255,10 +385,24 @@ data-eqLogic_id="#eqLogic_id#">
     50%, 100% { opacity:0; }
 }
 
+@keyframes frisquet-clignotement-confort {
+    0%, 49% { background:#e53935; }
+    50%, 100% { background:#07366b; }
+}
+
 .widget-Frisquet .frisquet-creneau.actif {
     visibility:visible;
-    background:#07366b;
     animation:frisquet-clignotement 1s steps(1,end) infinite;
+}
+
+/* Le créneau actif conserve le bleu lorsqu'il est en mode Réduit. */
+.widget-Frisquet .frisquet-creneau.actif.reduit {
+    background:#07366b;
+}
+
+/* En Confort, le créneau actif alterne orange et bleu sans disparaître. */
+.widget-Frisquet .frisquet-creneau.actif.confort {
+    animation:frisquet-clignotement-confort 1s steps(1,end) infinite;
 }
 
 
@@ -311,7 +455,7 @@ data-eqLogic_id="#eqLogic_id#">
     left:calc(5% + 30mm);
     top:10%;
     width:calc(70% - 25mm);
-    height:52%;
+    height:60%;
     box-sizing:border-box;
     padding:2%;
     overflow-y:auto;
@@ -352,13 +496,397 @@ data-eqLogic_id="#eqLogic_id#">
     visibility:hidden;
 }
 
-.widget-Frisquet .frisquet-schema.vue-infos > :not(.frisquet-vue-infos):not(img):not(.frisquet-alerte-logo) {
+.widget-Frisquet .frisquet-schema.vue-infos > :not(.frisquet-vue-infos):not(img):not(.frisquet-alerte-logo):not(.frisquet-mode-label):not(.frisquet-symbole-reglage) {
     display:none !important;
 }
 
 .widget-Frisquet .frisquet-schema.vue-infos .frisquet-vue-infos {
     display:block;
 }
+
+
+
+/* Façade des consignes CONFORT / RÉDUIT / HORS GEL */
+.widget-Frisquet .frisquet-vue-consigne {
+    display:none;
+    position:absolute;
+    inset:0;
+    z-index:40;
+}
+.widget-Frisquet .frisquet-vue-consigne > img {
+    display:block;
+    width:100%;
+    height:auto;
+}
+.widget-Frisquet .frisquet-consigne-panneau {
+    position:absolute;
+    left:20%;
+    top:calc(15% - 3mm);
+    width:60%;
+    height:60%;
+    box-sizing:border-box;
+    color:#07366b;
+    z-index:42;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+}
+/* Températures reprises à l'identique sur la façade de réglage */
+.widget-Frisquet .frisquet-consigne-zone-nom {
+    position:absolute;
+    left:20%;
+    top:calc(34.5% - 25mm);
+    width:18%;
+    height:4%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(12px,2.5vw,23px);
+    font-weight:bold;
+    z-index:44;
+    pointer-events:none;
+}
+
+.widget-Frisquet .frisquet-consigne-temperature-zone {
+    position:absolute;
+    left:20%;
+    top:calc(39% - 25mm);
+    width:18%;
+    height:5%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(12px,2.5vw,23px);
+    font-weight:bold;
+    z-index:44;
+    pointer-events:none;
+}
+
+.widget-Frisquet .frisquet-consigne-libelle-temperature-exterieure {
+    position:absolute;
+    left:20%;
+    top:59%;
+    width:18%;
+    height:4%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(10px,2vw,18px);
+    font-weight:bold;
+    z-index:44;
+    pointer-events:none;
+}
+
+.widget-Frisquet .frisquet-consigne-temperature-exterieure {
+    position:absolute;
+    left:20%;
+    top:calc(63% + 2mm);
+    width:18%;
+    height:6%;
+    display:flex;
+    align-items:center;
+    justify-content:flex-start;
+    background:transparent;
+    color:#07366b;
+    font-size:clamp(12px,2.5vw,23px);
+    font-weight:bold;
+    z-index:44;
+    pointer-events:none;
+}
+
+.widget-Frisquet .frisquet-consigne-titre {
+    width:100%;
+    text-align:center;
+    font-size:clamp(14px,2.2vw,22px);
+    font-weight:bold;
+}
+.widget-Frisquet .frisquet-consigne-permanent {
+    display:none;
+    width:100%;
+    margin-top:2px;
+    text-align:center;
+    color:#07366b;
+    font-size:clamp(10px,1.5vw,14px);
+    line-height:1.2;
+    font-weight:bold;
+    letter-spacing:0.08em;
+}
+
+.widget-Frisquet.frisquet-mode-permanent-confirme .frisquet-consigne-permanent {
+    display:block;
+}
+
+.widget-Frisquet .frisquet-consigne-valeur {
+    margin-top:8%;
+    min-height:1.3em;
+    text-align:center;
+    font-size:clamp(28px,5vw,48px);
+    line-height:1.3;
+    font-weight:bold;
+    white-space:nowrap;
+}
+.widget-Frisquet .frisquet-consigne-commandes {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:clamp(24px,5vw,60px);
+    width:100%;
+    margin-top:7%;
+}
+.widget-Frisquet .frisquet-consigne-bouton {
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    width:clamp(42px,6vw,64px);
+    height:clamp(42px,6vw,64px);
+    box-sizing:border-box;
+    border:2px solid #07366b;
+    border-radius:50%;
+    background:rgba(255,255,255,0.72);
+    color:#07366b;
+    font-size:clamp(24px,3vw,34px);
+    font-weight:bold;
+    line-height:1;
+    cursor:pointer;
+    user-select:none;
+    -webkit-tap-highlight-color:transparent;
+}
+.widget-Frisquet .frisquet-consigne-bouton:active {
+    background:rgba(237,155,50,0.35);
+}
+.widget-Frisquet .frisquet-schema.vue-consigne > img {
+    visibility:hidden;
+}
+.widget-Frisquet .frisquet-schema.vue-consigne > :not(.frisquet-vue-consigne):not(img):not(.frisquet-alerte-logo):not(.frisquet-mode-label) {
+    display:none !important;
+}
+.widget-Frisquet .frisquet-schema.vue-consigne .frisquet-vue-consigne {
+    display:block;
+}
+
+/* Informations de confirmation visibles uniquement après retour du mode permanent */
+.widget-Frisquet:not(.frisquet-mode-permanent-confirme) .frisquet-consigne-zone-nom,
+.widget-Frisquet:not(.frisquet-mode-permanent-confirme) .frisquet-consigne-temperature-zone,
+.widget-Frisquet:not(.frisquet-mode-permanent-confirme) .frisquet-consigne-libelle-temperature-exterieure,
+.widget-Frisquet:not(.frisquet-mode-permanent-confirme) .frisquet-consigne-temperature-exterieure {
+    display:none !important;
+}
+
+/* Façade programmation hebdomadaire */
+.widget-Frisquet .frisquet-vue-prog {
+    display:none;
+    position:absolute;
+    inset:0;
+    z-index:40;
+}
+.widget-Frisquet .frisquet-vue-prog img {
+    display:block;
+    width:100%;
+    height:auto;
+}
+.widget-Frisquet .frisquet-prog-tableau {
+    position:absolute;
+    left:20%;
+    top:calc(15% - 3mm);
+    width:60%;
+    height:50%;
+    box-sizing:border-box;
+    color:#07366b;
+    z-index:42;
+}
+.widget-Frisquet .frisquet-prog-titre {
+    text-align:center;
+    font-size:clamp(13px,2vw,20px);
+    font-weight:bold;
+    margin-bottom:2%;
+}
+.widget-Frisquet .frisquet-prog-entete,
+.widget-Frisquet .frisquet-prog-ligne {
+    display:grid;
+    grid-template-columns:8% 92%;
+    align-items:center;
+}
+.widget-Frisquet .frisquet-prog-horaires {
+    display:grid;
+    grid-template-columns:repeat(24,minmax(0,1fr));
+    transform:translateX(-1.041667%);
+    text-align:left;
+    font-size:clamp(8px,1.35vw,13px);
+    font-weight:bold;
+    padding-bottom:5px;
+}
+.widget-Frisquet .frisquet-prog-horaires > div {
+    position:relative;
+}
+.widget-Frisquet .frisquet-prog-horaires > div::after {
+    content:"";
+    position:absolute;
+    left:25%;
+    top:100%;
+    height:5px;
+    border-left:1px solid rgba(7,54,107,0.65);
+}
+.widget-Frisquet .frisquet-prog-jours {
+    display:flex;
+    flex-direction:column;
+    gap:clamp(2px,0.5vw,5px);
+}
+.widget-Frisquet .frisquet-prog-jour {
+    font-size:clamp(9px,1.55vw,15px);
+    font-weight:bold;
+    white-space:nowrap;
+}
+.widget-Frisquet .frisquet-prog-cellules {
+    display:grid;
+    grid-template-columns:repeat(48,minmax(0,1fr));
+    column-gap:0;
+    row-gap:1px;
+    height:clamp(14px,2.2vw,22px);
+}
+.widget-Frisquet .frisquet-prog-case {
+    background:#cbd3df;
+    border-radius:1px;
+    border-right:1px solid white;
+    box-sizing:border-box;
+}
+.widget-Frisquet .frisquet-prog-case.confort {
+    background:#e53935;
+}
+.widget-Frisquet .frisquet-prog-case.reduit {
+    background:#287fc1;
+}
+
+/* Sélection multiple des créneaux de programmation */
+.widget-Frisquet .frisquet-prog-case {
+    cursor:pointer;
+    user-select:none;
+    -webkit-user-select:none;
+}
+.widget-Frisquet .frisquet-prog-case.selectionnee {
+    animation:frisquetProgClignote 0.8s ease-in-out infinite;
+}
+@keyframes frisquetProgClignote {
+    0%, 100% { filter:brightness(1); }
+    50% { filter:brightness(1.65); }
+}
+.widget-Frisquet .frisquet-prog-legende {
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    gap:25px;
+    margin-top:2.5%;
+    font-size:clamp(9px,1.4vw,13px);
+    font-weight:bold;
+}
+.widget-Frisquet .frisquet-prog-legende span {
+    display:flex;
+    align-items:center;
+    gap:6px;
+}
+.widget-Frisquet .frisquet-prog-couleur {
+    display:inline-block;
+    width:16px;
+    height:12px;
+    border-radius:2px;
+}
+.widget-Frisquet .frisquet-prog-couleur.confort {
+    background:#e53935;
+}
+.widget-Frisquet .frisquet-prog-couleur.reduit {
+    background:#287fc1;
+}
+.widget-Frisquet .frisquet-schema.vue-prog > img {
+    visibility:hidden;
+}
+.widget-Frisquet .frisquet-schema.vue-prog > :not(.frisquet-vue-prog):not(img):not(.frisquet-alerte-logo):not(.frisquet-mode-label):not(.frisquet-symbole-reglage):not(.frisquet-zone-moins):not(.frisquet-zone-plus):not(.frisquet-zone-ok-prog) {
+    display:none !important;
+}
+.widget-Frisquet .frisquet-schema.vue-prog .frisquet-vue-prog {
+    display:block;
+}
+
+.widget-Frisquet .frisquet-schema.vue-prog > .frisquet-zone-ok-prog {
+    display:block;
+}
+
+/* Réglage provisoire de la consigne */
+.widget-Frisquet .frisquet-consigne-provisoire {
+    position:absolute;
+    left:63.9%;
+    top:29.5%;
+    width:20%;
+    height:4%;
+    display:none;
+    align-items:center;
+    justify-content:center;
+    box-sizing:border-box;
+    padding:1px 3px;
+    border:2px solid #e58a00;
+    border-radius:4px;
+    background:rgba(255,244,220,0.95);
+    color:#b96800;
+    font-size:clamp(12px,2vw,18px);
+    font-weight:bold;
+    z-index:55;
+    pointer-events:none;
+}
+.widget-Frisquet .frisquet-consigne-provisoire.active {
+    display:flex;
+}
+.widget-Frisquet .frisquet-zone-reglage {
+    position:absolute;
+    top:calc(83.3% + 2mm);
+    width:9.5%;
+    height:10%;
+    transform:translate(-50%,-50%);
+    z-index:50;
+    cursor:pointer;
+    background:transparent;
+    -webkit-tap-highlight-color:transparent;
+}
+.widget-Frisquet .frisquet-zone-moins {
+    left:calc(41.1% + 1mm);
+}
+.widget-Frisquet .frisquet-zone-plus {
+    left:calc(56.7% + 2mm);
+}
+
+/* Symboles visibles des boutons moins, plus et OK */
+.widget-Frisquet .frisquet-symbole-reglage {
+    position:absolute;
+    top:calc(83.3% + 2mm);
+    height:10%;
+    transform:translate(-50%,-50%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    color:#07366b;
+    font-weight:bold;
+    z-index:55;
+    pointer-events:none;
+}
+.widget-Frisquet .frisquet-symbole-moins {
+    left:calc(41.1% + 1mm);
+    width:9.5%;
+    font-size:34px;
+}
+.widget-Frisquet .frisquet-symbole-plus {
+    left:calc(56.7% + 2mm);
+    width:9.5%;
+    font-size:34px;
+}
+.widget-Frisquet .frisquet-symbole-ok {
+    left:calc(72.9% + 3mm);
+    width:12%;
+    font-size:20px;
+
+    top:calc(83.3% + 2mm);}
 
 /* Zone invisible du bouton gauche sur la vue principale */
 .widget-Frisquet .frisquet-zone-i {
@@ -390,6 +918,38 @@ data-eqLogic_id="#eqLogic_id#">
     pointer-events:none;
 }
 
+/* Indicateur visuel provisoire de dérogation AUTO */
+.widget-Frisquet .frisquet-indicateur-derogation {
+    position:absolute;
+    left:calc(88% - 20mm);
+    top:calc(84% - 20mm);
+    width:9%;
+    height:12%;
+    transform:translate(-50%,-50%);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    z-index:35;
+    pointer-events:none;
+}
+.widget-Frisquet .frisquet-indicateur-derogation svg {
+    display:block;
+    width:100%;
+    height:100%;
+}
+.widget-Frisquet .frisquet-personne-interieur,
+.widget-Frisquet .frisquet-personne-exterieur {
+    display:none;
+}
+.widget-Frisquet .frisquet-indicateur-derogation.position-interieur .frisquet-personne-interieur,
+.widget-Frisquet .frisquet-indicateur-derogation.position-exterieur .frisquet-personne-exterieur {
+    display:inline;
+}
+.widget-Frisquet .frisquet-indicateur-derogation.derogation-active .frisquet-personne-interieur,
+.widget-Frisquet .frisquet-indicateur-derogation.derogation-active .frisquet-personne-exterieur {
+    animation:frisquet-clignotement 1s steps(1,end) infinite;
+}
+
 /* Zone cliquable de la maison sur la seconde vue */
 .widget-Frisquet .frisquet-zone-maison {
     position:absolute;
@@ -408,6 +968,27 @@ data-eqLogic_id="#eqLogic_id#">
     cursor:pointer;
 }
 
+
+.widget-Frisquet .frisquet-prog-action-label {
+    position:absolute;
+    top:calc(76.5% - 7mm);
+    transform:translate(-50%,-50%);
+    color:#07366b;
+    font-size:clamp(10px,1.3vw,13px);
+    font-weight:bold;
+    text-align:center;
+    pointer-events:none;
+    z-index:65;
+}
+.widget-Frisquet .frisquet-prog-action-label.exit {
+    left:25.9%;
+    width:10%;
+}
+.widget-Frisquet .frisquet-prog-action-label.valid {
+    left:calc(72.9% + 2mm);
+    width:12%;
+}
+
 /* Masquer les cartes Jeedom déplacées vers la seconde façade */
 .eqLogic .cmd.cmd-widget.frisquet-commande-deplacee {
     display:none !important;
@@ -416,10 +997,10 @@ data-eqLogic_id="#eqLogic_id#">
 /* Triangle d'alerte chaudière */
 .widget-Frisquet .frisquet-alerte-logo {
     position: absolute;
-    left: calc(50% + 43mm);
-    top: calc(50% + 18mm);
-    width: 8%;
-    height: 8%;
+    left: calc(50% - 3mm);
+    top: calc(50% - 15mm);
+    width: 32%;
+    height: 32%;
     transform: translate(-50%, -50%);
     display: none;
     z-index: 80;
@@ -452,7 +1033,9 @@ data-eqLogic_id="#eqLogic_id#">
     <div class="frisquet-periode"></div>
 
     <div class="frisquet-lcd frisquet-heure">--:--</div>
+    <div class="frisquet-mode-label" role="button" tabindex="0" aria-label="Bouton M : changer de mode">M</div>
     <div class="frisquet-jour">---</div>
+    <div class="frisquet-indicateur-boost" aria-live="polite">BOOST</div>
 
     <div class="frisquet-zone-nom">--</div>
 
@@ -471,13 +1054,20 @@ data-eqLogic_id="#eqLogic_id#">
                   fill="#ff8a00"/>
         </svg>
     </div>
+    <div class="frisquet-temperature-eau">--°C</div>
 
     <div class="frisquet-lcd frisquet-consigne">
         --,-°C
     </div>
 
 
-    <div class="frisquet-indicateur-mode">AUTO</div>
+    <div class="frisquet-modes">
+        <div class="frisquet-mode-item frisquet-mode-prog" data-mode="prog">PROG</div>
+        <div class="frisquet-mode-item frisquet-mode-auto" data-mode="auto">AUTO</div>
+        <div class="frisquet-mode-item frisquet-mode-confort" data-mode="confort">☼</div>
+        <div class="frisquet-mode-item frisquet-mode-reduit" data-mode="reduit">☾</div>
+        <div class="frisquet-mode-item frisquet-mode-gel" data-mode="gel">❄</div>
+    </div>
 
     <div class="frisquet-alerte-logo" title="Alerte chaudière" aria-label="Alerte chaudière">
         <svg viewBox="0 0 64 64" aria-hidden="true">
@@ -488,8 +1078,41 @@ data-eqLogic_id="#eqLogic_id#">
     </div>
 
 
+    <div class="frisquet-consigne-provisoire" aria-live="polite"></div>
+    <div class="frisquet-zone-reglage frisquet-zone-moins"
+         role="button" tabindex="0" aria-label="Diminuer la consigne de 0,5 degré"></div>
+    <div class="frisquet-zone-reglage frisquet-zone-plus"
+         role="button" tabindex="0" aria-label="Augmenter la consigne de 0,5 degré"></div>
+
+    <div class="frisquet-symbole-reglage frisquet-symbole-moins">−</div>
+    <div class="frisquet-symbole-reglage frisquet-symbole-plus">+</div>
+    <div class="frisquet-symbole-reglage frisquet-symbole-ok">OK</div>
+    <div class="frisquet-zone-ok" role="button" tabindex="0" aria-label="Valider le mode"></div>
+    <div class="frisquet-zone-ok-prog" role="button" tabindex="0"
+         aria-label="Valider la programmation localement"></div>
+
     <div class="frisquet-info-i">i</div>
     <div class="frisquet-zone-i" title="Afficher les informations"></div>
+
+    <div class="frisquet-indicateur-derogation" title="Indicateur de dérogation — aperçu visuel">
+        <svg viewBox="0 0 120 100" aria-hidden="true">
+            <path d="M15 45 L50 15 L85 45 M25 40 V88 H75 V40"
+                  fill="none" stroke="#07366b" stroke-width="6"
+                  stroke-linecap="round" stroke-linejoin="round"/>
+            <g class="frisquet-personne-interieur">
+                <circle cx="50" cy="49" r="6" fill="#e58a00"/>
+                <path d="M50 57 V72 M50 61 L40 67 M50 61 L60 67 M50 72 L42 83 M50 72 L58 83"
+                      fill="none" stroke="#e58a00" stroke-width="5"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+            <g class="frisquet-personne-exterieur">
+                <circle cx="101" cy="49" r="6" fill="#e58a00"/>
+                <path d="M101 57 V72 M101 61 L91 67 M101 61 L111 67 M101 72 L93 83 M101 72 L109 83"
+                      fill="none" stroke="#e58a00" stroke-width="5"
+                      stroke-linecap="round" stroke-linejoin="round"/>
+            </g>
+        </svg>
+    </div>
 
     <div class="frisquet-vue-infos">
         <img src="plugins/frisquetConnect/core/template/dashboard/frisquet/frisquet_infos_fond.png"
@@ -499,10 +1122,451 @@ data-eqLogic_id="#eqLogic_id#">
         <div class="frisquet-zone-maison" title="Retour au thermostat"></div>
     </div>
 
+    <div class="frisquet-vue-prog">
+        <img src="plugins/frisquetConnect/core/template/dashboard/frisquet/frisquet_infos_fond.png"
+             alt="Programmation hebdomadaire Frisquet">
+        <div class="frisquet-prog-tableau">
+            <div class="frisquet-prog-titre">PROGRAMMATION HEBDOMADAIRE</div>
+            <div class="frisquet-prog-entete">
+                <div></div>
+                <div class="frisquet-prog-horaires"></div>
+            </div>
+            <div class="frisquet-prog-jours"></div>
+            <div class="frisquet-prog-legende">
+                <span><i class="frisquet-prog-couleur reduit"></i>RÉDUIT</span>
+                <span><i class="frisquet-prog-couleur confort"></i>CONFORT</span>
+            </div>
+        </div>
+        <div class="frisquet-prog-action-label exit">EXIT</div>
+        <div class="frisquet-prog-action-label valid">VALID</div>
+        <div class="frisquet-info-i frisquet-info-i-retour">i</div>
+    </div>
+
+    <div class="frisquet-vue-consigne">
+        <img src="plugins/frisquetConnect/core/template/dashboard/frisquet/frisquet_infos_fond.png"
+             alt="Réglage local de la consigne Frisquet">
+        <div class="frisquet-consigne-panneau">
+            <div class="frisquet-consigne-titre">CONFORT</div>
+            <div class="frisquet-consigne-permanent">PERMANENT</div>
+            <div class="frisquet-consigne-valeur" aria-live="polite">--,- °C</div>
+        </div>
+        <div class="frisquet-consigne-zone-nom">--</div>
+        <div class="frisquet-consigne-temperature-zone">--,-°C</div>
+        <div class="frisquet-consigne-libelle-temperature-exterieure">T ext</div>
+        <div class="frisquet-consigne-temperature-exterieure">--,-°C</div>
+        <div class="frisquet-zone-reglage frisquet-zone-moins"
+             role="button" tabindex="0" aria-label="Diminuer la consigne de 0,5 degré"></div>
+        <div class="frisquet-zone-reglage frisquet-zone-plus"
+             role="button" tabindex="0" aria-label="Augmenter la consigne de 0,5 degré"></div>
+        <div class="frisquet-symbole-reglage frisquet-symbole-moins">−</div>
+        <div class="frisquet-symbole-reglage frisquet-symbole-plus">+</div>
+        <div class="frisquet-symbole-reglage frisquet-symbole-ok">OK</div>
+        <div class="frisquet-zone-ok-consigne" role="button" tabindex="0"
+             aria-label="Valider la consigne localement et revenir au thermostat"></div>
+        <div class="frisquet-info-i frisquet-info-i-retour">i</div>
+    </div>
+
 </div>
 
 
 <script>
+
+/* Réglage provisoire des consignes : aucune commande chaudière */
+(function() {
+    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
+
+    if (!widget.length || widget.data('frisquet-reglage-initialise')) return;
+    widget.data('frisquet-reglage-initialise', true);
+
+    var selecteurReglage = null;
+    var chauffageReglage = '';
+    var consignes = {
+        confort: null,
+        reduit: null,
+        hors_gel: null
+    };
+    var provisoire = null;
+    var consignesValideesLocalement = {
+        confort: false,
+        reduit: false,
+        hors_gel: false
+    };
+
+    function nombre(valeur) {
+        if (valeur && typeof valeur === 'object') {
+            if (valeur.result !== undefined) valeur = valeur.result;
+            else if (valeur.display_value !== undefined) valeur = valeur.display_value;
+            else if (valeur.value !== undefined) valeur = valeur.value;
+        }
+        if (typeof valeur === 'string') valeur = valeur.replace(',', '.');
+        var n = Number(valeur);
+        return isFinite(n) ? n : null;
+    }
+
+    function modeActif() {
+        var schema = widget.find('.frisquet-schema').first();
+        var modeLocal = schema.data('frisquet-consigne-mode');
+        if (schema.hasClass('vue-consigne') && modeLocal) return modeLocal;
+
+        var s = String(selecteurReglage);
+        if (s === '6') return 'confort';
+        if (s === '7') return 'reduit';
+        if (s === '8') return 'hors_gel';
+
+        if (s === '5') {
+            var m = String(chauffageReglage).toLowerCase();
+            if (m.indexOf('confort') !== -1) return 'confort';
+            if (m.indexOf('réduit') !== -1 || m.indexOf('reduit') !== -1) return 'reduit';
+            if (m.indexOf('gel') !== -1) return 'hors_gel';
+        }
+        return null;
+    }
+
+    function afficherConsigneFacade() {
+        var schema = widget.find('.frisquet-schema').first();
+        if (!schema.hasClass('vue-consigne')) return;
+
+        var mode = schema.data('frisquet-consigne-mode');
+        var titres = {
+            confort: 'CONFORT',
+            reduit: 'RÉDUIT',
+            hors_gel: 'HORS GEL'
+        };
+        var valeur = (provisoire !== null && provisoire.mode === mode)
+            ? provisoire.valeur
+            : consignes[mode];
+
+        schema.find('.frisquet-consigne-titre').text(titres[mode] || 'CONSIGNE');
+        schema.find('.frisquet-consigne-valeur').text(
+            valeur === null || valeur === undefined
+                ? '--,- °C'
+                : valeur.toFixed(1).replace('.', ',') + ' °C'
+        );
+    }
+
+    function afficherConsignePrincipale(modeProgramme) {
+        if (modeProgramme === undefined) {
+            modeProgramme = widget.data('frisquet-mode-programme-actuel');
+        }
+
+        var selecteur = String(selecteurReglage);
+        var mode = null;
+        var derogation = widget.data('frisquet-derogation-auto');
+        var modeApi = widget.data('frisquet-mode-api');
+
+        var modeDerogation = derogation && derogation.active
+            ? derogation.cible
+            : null;
+
+        if (!modeDerogation &&
+            widget.data('frisquet-derogation-api-active') === true) {
+            if (modeApi === 6) modeDerogation = 'confort';
+            else if (modeApi === 7) modeDerogation = 'reduit';
+        }
+
+        if (selecteur === '5') {
+            mode = modeDerogation || modeProgramme;
+        } else if (selecteur === '6') {
+            mode = 'confort';
+        } else if (selecteur === '7') {
+            mode = 'reduit';
+        } else if (selecteur === '8') {
+            mode = 'hors_gel';
+        }
+
+        var valeur = mode ? consignes[mode] : null;
+
+        widget.find('.frisquet-consigne').text(
+            valeur === null || valeur === undefined
+                ? '--,-°C'
+                : valeur.toFixed(1).replace('.', ',') + '°C'
+        );
+    }
+
+    widget.on('frisquet:mode-programme-actualise', function(e, modeProgramme) {
+        afficherConsignePrincipale(modeProgramme);
+    });
+
+    function afficherProvisoire() {
+        var affichage = widget.find('.frisquet-consigne-provisoire');
+        if (provisoire === null) {
+            affichage.removeClass('active').text('');
+        } else {
+            affichage.text(provisoire.valeur.toFixed(1).replace('.', ',') + ' °C')
+                .addClass('active');
+        }
+        afficherConsigneFacade();
+    }
+
+    function actualiserMode() {
+        var schema = widget.find('.frisquet-schema').first();
+        if (schema.hasClass('vue-consigne')) {
+            afficherConsigneFacade();
+            return;
+        }
+
+        var mode = modeActif();
+        if (provisoire !== null && provisoire.mode !== mode) {
+            provisoire = null;
+            afficherProvisoire();
+        }
+    }
+
+    widget.on('frisquet:afficher-consigne', function() {
+        afficherConsigneFacade();
+    });
+
+    var envoiConsigneEnCours = false;
+
+    function modifierConsigne(delta) {
+        if (envoiConsigneEnCours) return;
+
+        var mode = modeActif();
+        if (!mode) {
+            console.warn('Frisquet : mode de consigne non déterminé, réglage ignoré.');
+            return;
+        }
+
+        if (provisoire === null || provisoire.mode !== mode) {
+            if (consignes[mode] === null) {
+                console.warn('Frisquet : consigne ' + mode + ' non disponible.');
+                return;
+            }
+            provisoire = {mode: mode, valeur: consignes[mode]};
+        }
+
+        var nouvelleValeur = Math.round((provisoire.valeur + delta) * 2) / 2;
+        nouvelleValeur = Math.max(5, Math.min(30, nouvelleValeur));
+        provisoire.valeur = nouvelleValeur;
+        afficherProvisoire();
+    }
+
+    widget.on('click', '.frisquet-zone-moins', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var schema = widget.find('.frisquet-schema').first();
+        if (schema.hasClass('vue-prog')) {
+            widget.trigger('frisquet:prog-appliquer', ['reduit']);
+            return;
+        }
+        modifierConsigne(-0.5);
+    });
+
+    widget.on('click', '.frisquet-zone-plus', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+        var schema = widget.find('.frisquet-schema').first();
+        if (schema.hasClass('vue-prog')) {
+            widget.trigger('frisquet:prog-appliquer', ['confort']);
+            return;
+        }
+        modifierConsigne(0.5);
+    });
+
+    widget.on('click', '.frisquet-zone-ok-consigne', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        if (envoiConsigneEnCours) return;
+
+        var schema = widget.find('.frisquet-schema').first();
+        if (!schema.hasClass('vue-consigne')) return;
+
+        var mode = schema.data('frisquet-consigne-mode');
+        if (!mode || !Object.prototype.hasOwnProperty.call(consignes, mode)) return;
+
+        /* Sans changement, on conserve la sortie locale sans ordre inutile. */
+        if (provisoire === null || provisoire.mode !== mode) {
+            consignesValideesLocalement[mode] = true;
+            provisoire = null;
+            afficherProvisoire();
+            schema.removeClass('vue-consigne');
+            schema.removeData('frisquet-consigne-mode');
+            console.info('Frisquet : aucune nouvelle consigne à envoyer.');
+            return;
+        }
+
+        var clesFrisquet = {
+            confort: 'CONS_CONF_Z1',
+            reduit: 'CONS_RED_Z1',
+            hors_gel: 'CONS_HG_Z1'
+        };
+
+        var cle = clesFrisquet[mode];
+        var valeurCelsius = provisoire.valeur;
+        var valeurFrisquet = Math.round(valeurCelsius * 10);
+
+        if (!cle || !isFinite(valeurFrisquet) ||
+            valeurFrisquet < 50 || valeurFrisquet > 300) {
+            console.error('Frisquet : clé ou valeur de consigne invalide.');
+            jeedomUtils.showAlert({
+                message: 'Consigne invalide : vérifie la valeur avant de valider.',
+                level: 'danger'
+            });
+            return;
+        }
+
+        var attenteMode = widget.data('frisquet-mode-permanent-attente');
+        if (attenteMode) {
+            clearTimeout(attenteMode.timer);
+            widget.removeData('frisquet-mode-permanent-attente');
+            console.info('Frisquet : envoi du mode permanent annulé par la validation de la consigne.');
+        }
+
+        envoiConsigneEnCours = true;
+
+        avecCommandesFrisquet(function(ids, erreur) {
+            if (erreur) {
+                envoiConsigneEnCours = false;
+                console.error('Frisquet : impossible de récupérer les commandes avant validation.', erreur);
+                jeedomUtils.showAlert({
+                    message: 'Impossible de récupérer les commandes Jeedom. La façade reste ouverte ; aucune consigne n’a été envoyée.',
+                    level: 'danger'
+                });
+                return;
+            }
+
+            var idValidation = ids.zone_1_valider;
+
+            if (!idValidation) {
+                envoiConsigneEnCours = false;
+                console.error('Frisquet : commande zone_1_valider introuvable.');
+                jeedomUtils.showAlert({
+                    message: 'Commande de validation Frisquet introuvable.',
+                    level: 'danger'
+                });
+                return;
+            }
+
+            jeedom.cmd.execute({
+                id: idValidation,
+                value: {
+                    key: cle,
+                    value: valeurFrisquet
+                },
+                notify: false,
+                success: function(resultat) {
+                    envoiConsigneEnCours = false;
+
+                    consignes[mode] = valeurCelsius;
+                    consignesValideesLocalement[mode] = true;
+                    provisoire = null;
+                    afficherProvisoire();
+
+                    schema.removeClass('vue-consigne');
+                    schema.removeData('frisquet-consigne-mode');
+
+                    console.info(
+                        'Frisquet : consigne ' + mode + ' envoyée et confirmée.',
+                        resultat
+                    );
+                },
+                error: function(erreur) {
+                    envoiConsigneEnCours = false;
+                    console.error(
+                        'Frisquet : échec de validation de la consigne ' + mode,
+                        erreur
+                    );
+                    jeedomUtils.showAlert({
+                        message: 'La chaudière n’a pas confirmé la consigne. ' +
+                            'La façade reste ouverte ; tu peux réessayer après vérification.',
+                        level: 'danger'
+                    });
+                }
+            });
+        });
+    });
+
+    widget.on('keydown', '.frisquet-zone-moins, .frisquet-zone-plus, .frisquet-zone-ok-consigne', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $(this).trigger('click');
+        }
+    });
+
+    avecCommandesFrisquet(function(ids) {
+        var correspondances = {
+            confort: 'zone_1_consigne_confort',
+            reduit: 'zone_1_consigne_reduit',
+            hors_gel: 'zone_1_consigne_hors_gel'
+        };
+
+        Object.keys(correspondances).forEach(function(mode) {
+            var id = ids[correspondances[mode]];
+            if (!id) {
+                console.warn('Frisquet : commande de consigne absente : ' + correspondances[mode]);
+                return;
+            }
+
+            jeedom.cmd.addUpdateFunction(id, function(options) {
+                var v = nombre(options.display_value);
+                if (v !== null && !consignesValideesLocalement[mode]) {
+                    consignes[mode] = v;
+                    afficherConsigneFacade();
+                    afficherConsignePrincipale();
+                }
+            });
+
+            jeedom.cmd.execute({
+                id: id,
+                notify: false,
+                success: function(resultat) {
+                    var v = nombre(resultat);
+                    if (v !== null && !consignesValideesLocalement[mode]) {
+                        consignes[mode] = v;
+                        afficherConsigneFacade();
+                        afficherConsignePrincipale();
+                    }
+                },
+                error: function(error) {
+                    console.warn('Frisquet : lecture de consigne impossible : ' + mode, error);
+                }
+            });
+        });
+
+        if (ids.zone_1_selecteur) {
+            jeedom.cmd.addUpdateFunction(ids.zone_1_selecteur, function(options) {
+                selecteurReglage = String(options.display_value).replace(/\.0$/, '');
+                actualiserMode();
+                afficherConsignePrincipale();
+            });
+            jeedom.cmd.execute({
+                id: ids.zone_1_selecteur,
+                notify: false,
+                success: function(resultat) {
+                    var v = nombre(resultat);
+                    if (v !== null) {
+                        selecteurReglage = String(v).replace(/\.0$/, '');
+                        actualiserMode();
+                        afficherConsignePrincipale();
+                    }
+                }
+            });
+        }
+
+        if (ids.zone_1_mode_chauffage) {
+            jeedom.cmd.addUpdateFunction(ids.zone_1_mode_chauffage, function(options) {
+                chauffageReglage = String(options.display_value);
+                actualiserMode();
+                afficherConsignePrincipale();
+            });
+            jeedom.cmd.execute({
+                id: ids.zone_1_mode_chauffage,
+                notify: false,
+                success: function(resultat) {
+                    if (resultat && typeof resultat === 'object' && resultat.result !== undefined) {
+                        resultat = resultat.result;
+                    }
+                    chauffageReglage = String(resultat);
+                    actualiserMode();
+                    afficherConsignePrincipale();
+                }
+            });
+        }
+    });
+})();
+
+
 
 (function(){
     var facteur = parseFloat('#scale#');
@@ -520,15 +1584,463 @@ data-eqLogic_id="#eqLogic_id#">
 
 /* Navigation entre thermostat et seconde vue */
 (function(){
-    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
-    var schema = widget.find('.frisquet-schema').first();
+    $(document)
+        .off('click.frisquetNavigation', '.widget-Frisquet .frisquet-zone-i')
+        .on('click.frisquetNavigation', '.widget-Frisquet .frisquet-zone-i', function(e){
+            e.preventDefault();
+            $(this).closest('.frisquet-schema').addClass('vue-infos');
+        });
 
-    schema.on('click', '.frisquet-zone-i', function(){
-        schema.addClass('vue-infos');
+    $(document)
+        .off('click.frisquetNavigationRetour', '.widget-Frisquet .frisquet-info-i-retour')
+        .on('click.frisquetNavigationRetour', '.widget-Frisquet .frisquet-info-i-retour', function(e){
+            e.preventDefault();
+            var schema = $(this).closest('.frisquet-schema');
+            if (schema.hasClass('vue-prog')) {
+                var widget = schema.closest('.widget-Frisquet');
+                widget.trigger('frisquet:annuler-programmation-locale');
+                widget.find('.frisquet-prog-case').removeClass('selectionnee');
+            }
+            schema.removeClass('vue-infos vue-prog vue-consigne frisquet-selection-en-cours');
+            schema.removeData('frisquet-consigne-mode');
+            schema.find('.frisquet-mode-item')
+                .removeClass('selection-provisoire selection-validee');
+        });
+})();
+
+/* Sélection locale des modes : bouton M et validation OK */
+(function(){
+    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
+    if (!widget.length || widget.data('frisquet-modes-navigation-initialisee')) return;
+    widget.data('frisquet-modes-navigation-initialisee', true);
+
+    var modes = ['prog', 'auto', 'confort', 'reduit', 'gel'];
+
+    widget.on('click.frisquetModes', '.frisquet-mode-label', function(e){
+        e.preventDefault();
+        e.stopPropagation();
+
+        var schema = $(this).closest('.frisquet-schema');
+        if (schema.hasClass('vue-infos') || schema.hasClass('vue-prog') ||
+            schema.hasClass('vue-consigne')) return;
+
+        var attenteMode = widget.data('frisquet-mode-permanent-attente');
+        if (attenteMode) {
+            clearTimeout(attenteMode.timer);
+            widget.removeData('frisquet-mode-permanent-attente');
+            console.info('Frisquet : ancien envoi permanent annulé lors d’une nouvelle sélection.');
+        }
+
+        var index = schema.data('frisquet-mode-index');
+        if (!Number.isInteger(index)) {
+            var modeActuel = schema.find('.frisquet-mode-item.actif').first().data('mode');
+            index = modes.indexOf(modeActuel);
+        }
+
+        index = (index + 1) % modes.length;
+        schema.data('frisquet-mode-index', index);
+        schema.addClass('frisquet-selection-en-cours');
+
+        schema.find('.frisquet-mode-item')
+            .removeClass('selection-provisoire selection-validee');
+
+        schema.find('.frisquet-mode-item[data-mode="' + modes[index] + '"]')
+            .addClass('selection-provisoire');
     });
 
-    schema.on('click', '.frisquet-info-i-retour', function(){
-        schema.removeClass('vue-infos');
+    widget.on('click.frisquetModes', '.frisquet-zone-ok', function(e){
+        e.preventDefault();
+        e.stopPropagation();
+
+        var schema = $(this).closest('.frisquet-schema');
+
+        var selectionEnCours = schema.hasClass('frisquet-selection-en-cours');
+        var modeValide = schema.find('.frisquet-mode-item.selection-validee')
+            .first().data('mode');
+        var modeActif = schema.find('.frisquet-mode-item.actif')
+            .first().data('mode');
+
+        /* Seul le dernier mode validé fait foi ; .actif peut être ancien */
+        var modeValideActuel = modeValide || modeActif;
+
+        /* AUTO déjà validé : OK envoie ou annule la dérogation chaudière */
+        if (!selectionEnCours && modeValideActuel === 'auto') {
+            schema.trigger('frisquet:basculer-derogation-auto');
+            console.info('Frisquet : demande de dérogation AUTO transmise au traitement.');
+            return;
+        }
+
+        var index = schema.data('frisquet-mode-index');
+        if (!Number.isInteger(index) || index < 0 || index >= modes.length) {
+            return;
+        }
+
+        var mode = modes[index];
+
+        var ancienneAttente = widget.data('frisquet-mode-permanent-attente');
+        if (ancienneAttente) {
+            clearTimeout(ancienneAttente.timer);
+            widget.removeData('frisquet-mode-permanent-attente');
+        }
+
+        schema.removeClass('frisquet-selection-en-cours');
+        schema.find('.frisquet-mode-item')
+            .removeClass('selection-provisoire selection-validee');
+
+        if (mode === 'prog') {
+            schema.find('.frisquet-mode-item[data-mode="prog"]')
+                .addClass('selection-validee');
+            schema.removeClass('vue-infos vue-consigne').addClass('vue-prog');
+            schema.removeData('frisquet-consigne-mode');
+            return;
+        }
+
+        schema.find('.frisquet-mode-item[data-mode="' + mode + '"]')
+            .addClass('selection-validee');
+
+        if (mode === 'auto') {
+            schema.removeClass('vue-infos vue-prog vue-consigne');
+            schema.removeData('frisquet-consigne-mode');
+
+            avecCommandesFrisquet(function(ids, erreur) {
+                if (erreur) {
+                    console.error('Frisquet : récupération de la commande AUTO impossible.', erreur);
+                    jeedomUtils.showAlert({
+                        message: 'Impossible de récupérer la commande AUTO.',
+                        level: 'danger'
+                    });
+                    return;
+                }
+
+                var idModeAuto = ids['zone_1_mode_auto'];
+                if (!idModeAuto) {
+                    console.error('Frisquet : commande zone_1_mode_auto introuvable.');
+                    jeedomUtils.showAlert({
+                        message: 'Commande Frisquet AUTO introuvable.',
+                        level: 'danger'
+                    });
+                    return;
+                }
+
+                jeedom.cmd.execute({
+                    id: idModeAuto,
+                    notify: false,
+                    success: function(resultat) {
+                        var widgetsMode = widget.closest('.eqLogic')
+                            .find('.widget-Frisquet');
+
+                        widgetsMode.each(function() {
+                            $(this).removeData('frisquet-mode-permanent-local');
+                            $(this).trigger(
+                                'frisquet:mode-permanent-local',
+                                ['5']
+                            );
+                        });
+
+                        console.info('Frisquet : commande AUTO envoyée. Confirmation locale réinitialisée.', resultat);
+                    },
+                    error: function(erreurEnvoi) {
+                        console.error('Frisquet : échec de l’envoi de la commande AUTO.', erreurEnvoi);
+                        jeedomUtils.showAlert({
+                            message: 'La commande AUTO n’a pas pu être envoyée.',
+                            level: 'danger'
+                        });
+                    }
+                });
+            });
+        } else if (mode === 'confort' || mode === 'reduit' || mode === 'gel') {
+            var modeConsigne = mode === 'gel' ? 'hors_gel' : mode;
+            schema.data('frisquet-consigne-mode', modeConsigne);
+            schema.removeClass('vue-infos vue-prog').addClass('vue-consigne');
+            schema.trigger('frisquet:afficher-consigne');
+            schema.find('.frisquet-consigne-titre').text(
+                modeConsigne === 'hors_gel' ? 'HORS GEL' :
+                modeConsigne === 'reduit' ? 'RÉDUIT' : 'CONFORT'
+            );
+        }
+
+        if (mode === 'confort' || mode === 'reduit' || mode === 'gel') {
+            var modeConsigne = mode === 'gel' ? 'hors_gel' : mode;
+            var commandesMode = {
+                confort: 'zone_1_mode_confort',
+                reduit: 'zone_1_mode_reduit',
+                hors_gel: 'zone_1_mode_hors_gel'
+            };
+            var commandeMode = commandesMode[modeConsigne];
+            var attenteMode = {
+                mode: modeConsigne,
+                timer: null
+            };
+
+            widget.data('frisquet-mode-permanent-attente', attenteMode);
+
+            console.info('Frisquet : mode ' + modeConsigne +
+                ' sélectionné. Envoi programmé dans 60 secondes.');
+
+            attenteMode.timer = setTimeout(function() {
+                if (widget.data('frisquet-mode-permanent-attente') !== attenteMode) {
+                    return;
+                }
+
+                avecCommandesFrisquet(function(ids, erreur) {
+                    if (widget.data('frisquet-mode-permanent-attente') !== attenteMode) {
+                        console.info('Frisquet : envoi différé annulé avant exécution.');
+                        return;
+                    }
+
+                    if (erreur) {
+                        widget.removeData('frisquet-mode-permanent-attente');
+                        console.error('Frisquet : récupération des commandes impossible.', erreur);
+                        jeedomUtils.showAlert({
+                            message: 'Impossible de récupérer la commande du mode permanent.',
+                            level: 'danger'
+                        });
+                        return;
+                    }
+
+                    var idMode = ids[commandeMode];
+                    if (!idMode) {
+                        widget.removeData('frisquet-mode-permanent-attente');
+                        console.error('Frisquet : commande introuvable : ' + commandeMode);
+                        jeedomUtils.showAlert({
+                            message: 'Commande Frisquet du mode permanent introuvable.',
+                            level: 'danger'
+                        });
+                        return;
+                    }
+
+                    widget.removeData('frisquet-mode-permanent-attente');
+
+                    jeedom.cmd.execute({
+                        id: idMode,
+                        notify: false,
+                        success: function(resultat) {
+                            var valeursModes = {
+                                confort: '6',
+                                reduit: '7',
+                                hors_gel: '8'
+                            };
+                            var valeurMode = valeursModes[modeConsigne];
+                            var widgetsMode = widget.closest('.eqLogic')
+                                .find('.widget-Frisquet');
+
+                            widgetsMode.data('frisquet-mode-permanent-local', {
+                                mode: modeConsigne,
+                                valeur: valeurMode
+                            });
+                            widgetsMode.first().trigger(
+                                'frisquet:mode-permanent-local',
+                                [valeurMode]
+                            );
+
+                            console.info('Frisquet : commande du mode ' +
+                                modeConsigne + ' acceptée après 60 secondes. ' +
+                                'Affichage local actualisé.', resultat);
+                        },
+                        error: function(erreurEnvoi) {
+                            console.error('Frisquet : échec de l’envoi du mode ' +
+                                modeConsigne, erreurEnvoi);
+                            jeedomUtils.showAlert({
+                                message: 'La commande du mode permanent n’a pas pu être envoyée.',
+                                level: 'danger'
+                            });
+                        }
+                    });
+                });
+            }, 60000);
+        }
+
+        console.info('Frisquet : mode validé localement : ' + mode +
+            ' — envoi différé si mode permanent.');
+    });
+
+    widget.on('keydown.frisquetModes',
+        '.frisquet-mode-label, .frisquet-zone-ok', function(e){
+            if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                $(this).trigger('click');
+            }
+        });
+})();
+
+/* Construction de la grille hebdomadaire PROG */
+(function(){
+    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
+    var vue = widget.find('.frisquet-vue-prog').first();
+    if (!vue.length || vue.data('grille-initialisee')) return;
+    vue.data('grille-initialisee', true);
+
+    var horaires = vue.find('.frisquet-prog-horaires');
+    var jours = vue.find('.frisquet-prog-jours');
+
+    for (var h = 0; h < 24; h++) {
+        $('<div></div>').text(String(h))
+            .appendTo(horaires);
+    }
+
+    var semaine = [
+        {numero:1, nom:'LU'},
+        {numero:2, nom:'MA'},
+        {numero:3, nom:'ME'},
+        {numero:4, nom:'JE'},
+        {numero:5, nom:'VE'},
+        {numero:6, nom:'SA'},
+        {numero:0, nom:'DI'}
+    ];
+
+    semaine.forEach(function(jour) {
+        var ligne = $('<div class="frisquet-prog-ligne"></div>');
+        $('<div class="frisquet-prog-jour"></div>')
+            .text(jour.nom).appendTo(ligne);
+
+        var cases = $('<div class="frisquet-prog-cellules"></div>');
+        for (var i = 0; i < 48; i++) {
+            $('<div class="frisquet-prog-case reduit"></div>')
+                .attr('data-jour', jour.numero)
+                .attr('data-creneau', i)
+                .appendTo(cases);
+        }
+        ligne.append(cases).appendTo(jours);
+    });
+})();
+
+/* Sélection multiple des créneaux de programmation PROG */
+(function(){
+    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
+    if (!widget.length || widget.data('prog-selection-initialisee')) return;
+
+    widget.data('prog-selection-initialisee', true);
+
+    widget.on('click.frisquetProgSelection', '.frisquet-prog-case', function(e) {
+        var schema = widget.find('.frisquet-schema').first();
+
+        if (!schema.hasClass('vue-prog')) return;
+
+        e.preventDefault();
+        e.stopPropagation();
+
+        $(this).toggleClass('selectionnee');
+    });
+})();
+
+/* Actions de programmation : +, - et envoi chaudière par OK */
+(function(){
+    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
+    if (!widget.length || widget.data('prog-actions-initialisees')) return;
+    widget.data('prog-actions-initialisees', true);
+
+    function casesSelectionnees() {
+        return widget.find('.frisquet-prog-case.selectionnee');
+    }
+
+    widget.on('frisquet:prog-appliquer', function(e, mode) {
+        var schema = widget.find('.frisquet-schema').first();
+        if (!schema.hasClass('vue-prog')) return;
+
+        var selection = casesSelectionnees();
+        if (!selection.length) return;
+
+        selection.each(function() {
+            $(this)
+                .toggleClass('confort', mode === 'confort')
+                .toggleClass('reduit', mode === 'reduit');
+        });
+    });
+
+    widget.on('click.frisquetProgOK', '.frisquet-zone-ok-prog', function(e) {
+        e.preventDefault();
+        e.stopPropagation();
+
+        var schema = widget.find('.frisquet-schema').first();
+        if (!schema.hasClass('vue-prog')) return;
+        if (widget.data('frisquet-programmation-envoi')) return;
+
+        var selection = casesSelectionnees();
+
+        if (!selection.length) {
+            schema.removeClass('vue-prog');
+            console.info('Frisquet : sortie de la programmation sans modification.');
+            return;
+        }
+
+        var programmation = [];
+
+        for (var jour = 0; jour <= 6; jour++) {
+            var plages = [];
+
+            for (var creneau = 0; creneau < 48; creneau++) {
+                var cellule = widget.find(
+                    '.frisquet-prog-case[data-jour="' + jour +
+                    '"][data-creneau="' + creneau + '"]'
+                ).first();
+
+                if (!cellule.length) {
+                    jeedomUtils.showAlert({
+                        message: 'Grille de programmation incomplète. Aucun ordre envoyé.',
+                        level: 'danger'
+                    });
+                    return;
+                }
+
+                plages.push(cellule.hasClass('confort') ? 1 : 0);
+            }
+
+            programmation.push({
+                jour: jour,
+                plages: plages
+            });
+        }
+
+        widget.data('frisquet-programmation-envoi', true);
+
+        avecCommandesFrisquet(function(ids, erreur) {
+            if (erreur || !ids.zone_1_valider) {
+                widget.data('frisquet-programmation-envoi', false);
+                console.error('Frisquet : commande de validation indisponible.', erreur);
+                jeedomUtils.showAlert({
+                    message: 'Impossible de récupérer la commande de validation. La programmation reste affichée.',
+                    level: 'danger'
+                });
+                return;
+            }
+
+            jeedom.cmd.execute({
+                id: ids.zone_1_valider,
+                value: {
+                    key: 'PROGRAMME_Z1',
+                    value: JSON.stringify(programmation)
+                },
+                notify: false,
+                success: function(resultat) {
+                    widget.data('frisquet-programmation-envoi', false);
+                    widget.data('frisquet-programmation-locale', programmation);
+                    selection.removeClass('selectionnee');
+                    widget.trigger('frisquet:programmation-locale-validee');
+                    schema.removeClass('vue-prog');
+
+                    console.info('Frisquet : programmation hebdomadaire envoyée.', resultat);
+                    jeedomUtils.showAlert({
+                        message: 'Programmation hebdomadaire envoyée à la chaudière.',
+                        level: 'success'
+                    });
+                },
+                error: function(erreur) {
+                    widget.data('frisquet-programmation-envoi', false);
+                    console.error('Frisquet : échec de l’envoi de la programmation.', erreur);
+                    jeedomUtils.showAlert({
+                        message: 'Échec de l’envoi. La programmation reste affichée pour une nouvelle tentative.',
+                        level: 'danger'
+                    });
+                }
+            });
+        });
+    });
+
+    widget.on('keydown.frisquetProgOK', '.frisquet-zone-ok-prog', function(e) {
+        if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            $(this).trigger('click');
+        }
     });
 })();
 
@@ -634,29 +2146,30 @@ jeedom.cmd.update['#id#'] = function(_options) {
     switch('#name#') {
 
         case 'Zone 1 - Température ambiante':
-            widget.find('.frisquet-temperature')
-                .text(String(valeur).replace('.', ',') + '°C');
+            var temperatureZone = String(valeur).replace('.', ',') + '°C';
+            widget.find('.frisquet-temperature, .frisquet-consigne-temperature-zone')
+                .text(temperatureZone);
             break;
 
 
         case 'Zone 1 - Sélecteur de fonctionnement':
-            var modes = {
-                '5': {top:'23.5%', texte:'AUTO', width:'12.5%', left:'67.6%'},
-                '6': {top:'35%', texte:'☼', width:'8.3%', left:'71.7%'},
-                '7': {top:'44.5%', texte:'☾', width:'8.3%', left:'71.7%'},
-                '8': {top:'54%', texte:'❄', width:'8.3%', left:'71.7%'}
-            };
-            var mode = modes[String(valeur)];
+            var selecteur = String(valeur);
+            var modes = {'5':'auto', '6':'confort', '7':'reduit', '8':'gel'};
+            var mode = modes[selecteur];
+
+            widget.toggleClass(
+                'frisquet-mode-permanent-confirme',
+                ['6', '7', '8'].indexOf(selecteur) !== -1
+            );
+
+            widget.find('.frisquet-mode-item').removeClass('actif');
             if (mode) {
-                widget.find('.frisquet-indicateur-mode')
-                    .css({top: mode.top, width: mode.width, left: mode.left})
-                    .text(mode.texte);
+                widget.find('.frisquet-mode-item[data-mode="' + mode + '"]').addClass('actif');
             }
             break;
 
         case 'Zone 1 - Température cible appliquée (CAMB)':
-            widget.find('.frisquet-consigne')
-                .text(String(valeur).replace('.', ',') + '°C');
+            /* CAMB reste une commande d'information, mais n'alimente plus le widget. */
             break;
 
     }
@@ -683,6 +2196,17 @@ if (!window.frisquetCommandesEtatParEqLogic['#eqLogic_id#']) {
 }
 
 function avecCommandesFrisquet(callback) {
+    window.frisquetCommandesEtatParEqLogic =
+        window.frisquetCommandesEtatParEqLogic || {};
+
+    if (!window.frisquetCommandesEtatParEqLogic['#eqLogic_id#']) {
+        window.frisquetCommandesEtatParEqLogic['#eqLogic_id#'] = {
+            callbacks: [],
+            chargement: false,
+            ids: null
+        };
+    }
+
     var etat = window.frisquetCommandesEtatParEqLogic['#eqLogic_id#'];
 
     if (etat.ids !== null) {
@@ -725,8 +2249,14 @@ function avecCommandesFrisquet(callback) {
         },
         error: function(error) {
             console.error('Frisquet : impossible de récupérer les commandes', error);
-            etat.callbacks = [];
             etat.chargement = false;
+
+            var callbacks = etat.callbacks.slice();
+            etat.callbacks = [];
+
+            callbacks.forEach(function(fn) {
+                fn({}, error || new Error('Échec de récupération des commandes Jeedom.'));
+            });
         }
     });
 }
@@ -737,7 +2267,13 @@ function avecCommandesFrisquet(callback) {
     if (!widget.length || widget.data('frisquet-ajouts-initialises')) return;
     widget.data('frisquet-ajouts-initialises', true);
 
-    widget.find('.frisquet-flamme').hide();
+    widget.on('frisquet:mode-programme-actualise', function(e, modeProgramme) {
+        var boostActif = widget.data('frisquet-boost-api-actif') === true;
+        widget.find('.frisquet-indicateur-boost')
+            .toggleClass('actif', boostActif && modeProgramme === 'confort');
+    });
+
+    widget.find('.frisquet-flamme, .frisquet-temperature-eau').hide();
 
     function extraire(valeur) {
         if (valeur && typeof valeur === 'object') {
@@ -762,6 +2298,13 @@ function avecCommandesFrisquet(callback) {
         );
     }
 
+    function afficherTemperatureEau(valeur) {
+        var n = nombre(valeur);
+        widget.find('.frisquet-temperature-eau').text(
+            n === null ? '--°C' : Math.round(n) + '°C'
+        );
+    }
+
     avecCommandesFrisquet(function(ids) {
         var correspondances = [
             {
@@ -771,15 +2314,62 @@ function avecCommandesFrisquet(callback) {
                     var widgetActuel = $('.widget-Frisquet[data-eqlogic_id="#eqLogic_id#"]:visible').first();
                     if (!widgetActuel.length) return;
 
-                    widgetActuel.find('.frisquet-zone-nom').text(
+                    widgetActuel.find('.frisquet-zone-nom, .frisquet-consigne-zone-nom').text(
                         v === null || v === undefined || v === '' ? '--' : String(v)
                     );
                 }
             },
             {
+                logicalId: 'zone_1_boost',
+                traiter: function(v) {
+                    v = extraire(v);
+                    var actif = (
+                        v === 1 || v === '1' ||
+                        v === true || v === 'true'
+                    );
+                    var widgetActuel = $('.widget-Frisquet[data-eqlogic_id="#eqLogic_id#"]:visible').first();
+                    if (!widgetActuel.length) return;
+                    widgetActuel.data('frisquet-boost-api-actif', actif);
+                    var modeProgramme = widgetActuel.data('frisquet-mode-programme-actuel');
+                    widgetActuel.find('.frisquet-indicateur-boost')
+                        .toggleClass('actif', actif && modeProgramme === 'confort');
+                }
+            },
+            {
+                logicalId: 'zone_1_derogation',
+                traiter: function(v) {
+                    v = extraire(v);
+                    var actif = (
+                        v === 1 || v === '1' ||
+                        v === true || v === 'true'
+                    );
+                    var widgetActuel = $('.widget-Frisquet[data-eqlogic_id="#eqLogic_id#"]:visible').first();
+                    if (!widgetActuel.length) return;
+                    widgetActuel.data('frisquet-derogation-api-active', actif);
+                    widgetActuel.trigger('frisquet:etat-derogation-api-actualise');
+                }
+            },
+            {
+                logicalId: 'zone_1_mode',
+                traiter: function(v) {
+                    v = extraire(v);
+                    var mode = parseInt(v, 10);
+                    var widgetActuel = $('.widget-Frisquet[data-eqlogic_id="#eqLogic_id#"]:visible').first();
+                    if (!widgetActuel.length || !isFinite(mode)) return;
+                    widgetActuel.data('frisquet-mode-api', mode);
+                    widgetActuel.trigger('frisquet:etat-derogation-api-actualise');
+                }
+            },
+            {
                 logicalId: 'outdoor_temperature',
                 traiter: function(v) {
-                    afficherTemperature('.frisquet-temperature-exterieure', v);
+                    afficherTemperature('.frisquet-temperature-exterieure, .frisquet-consigne-temperature-exterieure', v);
+                }
+            },
+            {
+                logicalId: 'heating_water_temperature',
+                traiter: function(v) {
+                    afficherTemperatureEau(v);
                 }
             },
             {
@@ -789,7 +2379,7 @@ function avecCommandesFrisquet(callback) {
                     var allumee = (v === 1 || v === '1' || v === true);
                     var widgetActuel = $('.widget-Frisquet[data-eqlogic_id="#eqLogic_id#"]:visible').first();
                     if (!widgetActuel.length) return;
-                    widgetActuel.find('.frisquet-flamme').toggle(allumee);
+                    widgetActuel.find('.frisquet-flamme, .frisquet-temperature-eau').toggle(allumee);
                 }
             }
         ];
@@ -830,47 +2420,68 @@ function avecCommandesFrisquet(callback) {
     var selecteurCourant = null;
     var chauffageCourant = '';
 
-    function actualiserIndicateurs() {
-        var modes = {
-            '5': {top:'23.5%', texte:'AUTO', width:'12.5%', left:'67.6%'},
-            '6': {top:'35%', texte:'☼', width:'8.3%', left:'71.7%'},
-            '7': {top:'44.5%', texte:'☾', width:'8.3%', left:'71.7%'},
-            '8': {top:'54%', texte:'❄', width:'8.3%', left:'71.7%'}
-        };
+    function actualiserIndicateurs(modeProgramme) {
+        if (modeProgramme === undefined) {
+            modeProgramme = widget.data('frisquet-mode-programme-actuel');
+        }
 
-        if (selecteurCourant !== null) {
-            var mode = modes[String(selecteurCourant)];
-            if (mode) {
-                widget.find('.frisquet-indicateur-mode')
-                    .css({top: mode.top, width: mode.width, left: mode.left})
-                    .text(mode.texte);
-            }
+        var modes = {'5':'auto', '6':'confort', '7':'reduit', '8':'gel'};
+        var mode = modes[String(selecteurCourant)];
+        widget.find('.frisquet-mode-item').removeClass('actif');
+        if (mode) {
+            widget.find('.frisquet-mode-item[data-mode="' + mode + '"]').addClass('actif');
         }
 
         var symbole = '';
+        var derogationActive = false;
         var selecteur = String(selecteurCourant);
 
+        var soleil = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+            '<g stroke="#07366b" stroke-width="5" stroke-linecap="round">' +
+            '<path d="M32 4V12 M32 52V60 M4 32H12 M52 32H60 M12.2 12.2L18 18 M46 46L51.8 51.8 M51.8 12.2L46 18 M18 46L12.2 51.8"/>' +
+            '</g><circle cx="32" cy="32" r="14" fill="#07366b"/></svg>';
+
+        var lune = '<svg viewBox="0 0 64 64" aria-hidden="true">' +
+            '<path d="M45 6 C28 8 15 22 15 38 C15 53 27 62 41 59 C50 57 57 51 61 43 C52 48 41 47 33 40 C23 31 25 17 45 6 Z" fill="#07366b"/></svg>';
+
         if (selecteur === '6') {
-            symbole = '☼';
+            symbole = soleil;
         } else if (selecteur === '7') {
-            symbole = '☾';
+            symbole = lune;
         } else if (selecteur === '8') {
             symbole = '❄';
         } else if (selecteur === '5') {
-            var periode = String(chauffageCourant).toLowerCase();
+            var derogation = widget.data('frisquet-derogation-auto');
+            var modeApi = widget.data('frisquet-mode-api');
 
-            if (periode.indexOf('confort') !== -1) {
-                symbole = '☼';
-            } else if (periode.indexOf('réduit') !== -1 ||
-                       periode.indexOf('reduit') !== -1) {
-                symbole = '☾';
-            } else if (periode.indexOf('gel') !== -1) {
-                symbole = '❄';
+            var modeDerogation = derogation && derogation.active
+                ? derogation.cible
+                : null;
+
+            if (!modeDerogation &&
+                widget.data('frisquet-derogation-api-active') === true) {
+                if (modeApi === 6) modeDerogation = 'confort';
+                else if (modeApi === 7) modeDerogation = 'reduit';
+            }
+
+            derogationActive = !!modeDerogation;
+            var modeEffectif = modeDerogation || modeProgramme;
+
+            if (modeEffectif === 'confort') {
+                symbole = soleil;
+            } else if (modeEffectif === 'reduit') {
+                symbole = lune;
             }
         }
 
-        widget.find('.frisquet-periode').text(symbole);
+        widget.find('.frisquet-periode')
+            .html(symbole)
+            .toggleClass('derogation-active', derogationActive);
     }
+
+    widget.on('frisquet:mode-programme-actualise', function(e, modeProgramme) {
+        actualiserIndicateurs(modeProgramme);
+    });
 
     function valeurRetour(resultat) {
         if (resultat && typeof resultat === 'object' &&
@@ -881,9 +2492,39 @@ function avecCommandesFrisquet(callback) {
     }
 
     function majSelecteur(valeur) {
-        selecteurCourant = String(valeur).replace(/\.0$/, '');
+        var valeurRecue = String(valeur).replace(/\.0$/, '');
+        var attenteLocale = widget.data('frisquet-mode-permanent-local');
+
+        if (attenteLocale) {
+            if (valeurRecue === attenteLocale.valeur) {
+                widget.removeData('frisquet-mode-permanent-local');
+                console.info('Frisquet : sélecteur réel synchronisé avec le mode ' +
+                    attenteLocale.mode + '.');
+            } else {
+                valeurRecue = attenteLocale.valeur;
+            }
+        }
+
+        selecteurCourant = valeurRecue;
+
+        widget.toggleClass(
+            'frisquet-mode-permanent-confirme',
+            ['6', '7', '8'].indexOf(selecteurCourant) !== -1
+        );
+
         actualiserIndicateurs();
     }
+
+    widget.on('frisquet:mode-permanent-local', function(e, valeur) {
+        selecteurCourant = String(valeur);
+
+        widget.toggleClass(
+            'frisquet-mode-permanent-confirme',
+            ['6', '7', '8'].indexOf(selecteurCourant) !== -1
+        );
+
+        actualiserIndicateurs();
+    });
 
     function majChauffage(valeur) {
         chauffageCourant = String(valeur);
@@ -906,13 +2547,21 @@ function avecCommandesFrisquet(callback) {
         });
 
         /* Lecture des valeurs actuelles au chargement */
-        jeedom.cmd.execute({
-            id: ids.zone_1_selecteur,
-            notify: false,
-            success: function(resultat) {
-                majSelecteur(valeurRetour(resultat));
-            }
-        });
+        function relireSelecteur() {
+            jeedom.cmd.execute({
+                id: ids.zone_1_selecteur,
+                notify: false,
+                success: function(resultat) {
+                    majSelecteur(valeurRetour(resultat));
+                },
+                error: function(erreur) {
+                    console.warn('Frisquet : lecture périodique du sélecteur impossible.', erreur);
+                }
+            });
+        }
+
+        relireSelecteur();
+        setInterval(relireSelecteur, 15000);
 
         jeedom.cmd.execute({
             id: ids.zone_1_mode_chauffage,
@@ -990,11 +2639,86 @@ function avecCommandesFrisquet(callback) {
 
 /* Programmation réelle de la zone 1 */
 (function(){
-    var widget = $('.cmd[data-cmd_id=#id#]')
-        .closest('.eqLogic')
-        .find('.widget-Frisquet');
+    var widget = $('.widget-Frisquet[data-cmd_id=#id#]').first();
 
     var cercle = widget.find('.frisquet-programmation');
+    var programmationChargee = false;
+
+    function modeProgrammeActuel() {
+        if (!programmationChargee) return null;
+        var maintenant = new Date();
+        var index = maintenant.getHours() * 2 +
+                    (maintenant.getMinutes() >= 30 ? 1 : 0);
+        var creneau = cercle.find('.frisquet-creneau').eq(index);
+
+        if (!creneau.length) return null;
+        if (creneau.hasClass('confort')) return 'confort';
+        if (creneau.hasClass('reduit')) return 'reduit';
+        return null;
+    }
+
+    function actualiserIndicateurDerogation(modeProgramme) {
+        var indicateur = widget.find('.frisquet-indicateur-derogation');
+        if (!indicateur.length || !modeProgramme) return;
+
+        var derogation = widget.data('frisquet-derogation-auto');
+
+        if (derogation && derogation.active) {
+            if (modeProgramme === derogation.cible) {
+                derogation.cibleAtteinte = true;
+            } else if (derogation.cibleAtteinte &&
+                       modeProgramme === derogation.initial) {
+                /* Le programme est revenu à son mode initial : fin */
+                derogation = null;
+                widget.removeData('frisquet-derogation-auto');
+            }
+        }
+
+        var modeAffiche = derogation && derogation.active
+            ? derogation.cible : modeProgramme;
+
+        indicateur
+            .toggleClass('position-interieur', modeAffiche === 'confort')
+            .toggleClass('position-exterieur', modeAffiche === 'reduit')
+            .toggleClass('derogation-active', !!(derogation && derogation.active));
+
+    }
+
+    widget.on('frisquet:etat-derogation-api-actualise', function() {
+        var apiActive = widget.data('frisquet-derogation-api-active');
+        var modeApi = widget.data('frisquet-mode-api');
+        var attente = widget.data('frisquet-derogation-locale-en-attente');
+
+        if (attente) {
+            /* Ne jamais laisser une ancienne valeur API écraser le choix local. */
+            if (attente.annulation) {
+                if (apiActive === false) {
+                    widget.removeData('frisquet-derogation-locale-en-attente');
+                    widget.removeData('frisquet-derogation-auto');
+                }
+            } else if (apiActive === true && modeApi === attente.modeApi) {
+                /* L'API confirme enfin la dérogation choisie localement. */
+                widget.removeData('frisquet-derogation-locale-en-attente');
+            }
+        } else if (apiActive === false) {
+            widget.removeData('frisquet-derogation-auto');
+        } else if (apiActive === true && (modeApi === 6 || modeApi === 7)) {
+            var cible = modeApi === 6 ? 'confort' : 'reduit';
+            var initial = cible === 'confort' ? 'reduit' : 'confort';
+            var modeProgramme = modeProgrammeActuel();
+
+            widget.data('frisquet-derogation-auto', {
+                active: true,
+                initial: initial,
+                cible: cible,
+                cibleAtteinte: modeProgramme === cible
+            });
+        }
+
+        var modeProgramme = modeProgrammeActuel();
+        widget.trigger('frisquet:mode-programme-actualise', [modeProgramme]);
+        actualiserIndicateurDerogation(modeProgramme);
+    });
 
     function actualiserQuartierActuel() {
         var maintenant = new Date();
@@ -1006,7 +2730,130 @@ function avecCommandesFrisquet(callback) {
 
         var creneauActuel = creneaux.eq(index);
         creneauActuel.addClass('actif');
+
+        var modeProgramme = modeProgrammeActuel();
+        widget.data('frisquet-mode-programme-actuel', modeProgramme);
+        widget.trigger('frisquet:mode-programme-actualise', [modeProgramme]);
+
+        actualiserIndicateurDerogation(modeProgramme);
     }
+
+    widget.on('frisquet:basculer-derogation-auto', function() {
+        var schema = widget.find('.frisquet-schema').first();
+        var modeValide = schema.find('.frisquet-mode-item.selection-validee')
+            .first().data('mode');
+        var modeActif = schema.find('.frisquet-mode-item.actif')
+            .first().data('mode');
+        var modeValideActuel = modeValide || modeActif;
+
+        if (schema.hasClass('frisquet-selection-en-cours') ||
+            modeValideActuel !== 'auto') {
+            console.warn('Frisquet : dérogation refusée, AUTO non validé.');
+            return;
+        }
+
+        if (widget.data('frisquet-derogation-envoi')) {
+            console.warn('Frisquet : un ordre de dérogation est déjà en cours.');
+            return;
+        }
+
+        var modeProgramme = modeProgrammeActuel();
+        if (modeProgramme !== 'confort' && modeProgramme !== 'reduit') {
+            console.warn('Frisquet : créneau actuel indisponible.');
+            return;
+        }
+
+        var ancienneDerogation = widget.data('frisquet-derogation-auto') || null;
+        var ancienneApiActive = widget.data('frisquet-derogation-api-active');
+        var annulation = !!(ancienneDerogation && ancienneDerogation.active);
+        var valeur = annulation ? 0 :
+            (modeProgramme === 'confort' ? 7 : 6);
+
+        function actualiserAffichage() {
+            widget.trigger('frisquet:mode-programme-actualise', [modeProgramme]);
+            actualiserIndicateurDerogation(modeProgramme);
+        }
+
+        function restaurerAffichage() {
+            if (ancienneDerogation) {
+                widget.data('frisquet-derogation-auto', ancienneDerogation);
+            } else {
+                widget.removeData('frisquet-derogation-auto');
+            }
+
+            if (ancienneApiActive === undefined) {
+                widget.removeData('frisquet-derogation-api-active');
+            } else {
+                widget.data('frisquet-derogation-api-active', ancienneApiActive);
+            }
+
+            widget.removeData('frisquet-derogation-locale-en-attente');
+            actualiserAffichage();
+        }
+
+        /* Affichage optimiste immédiat, avant toute communication avec l'API. */
+        if (annulation) {
+            widget.removeData('frisquet-derogation-auto');
+            widget.data('frisquet-derogation-api-active', false);
+        } else {
+            var cible = valeur === 6 ? 'confort' : 'reduit';
+
+            widget.data('frisquet-derogation-auto', {
+                active: true,
+                initial: modeProgramme,
+                cible: cible,
+                cibleAtteinte: false
+            });
+        }
+
+        widget.data('frisquet-derogation-locale-en-attente', {
+            annulation: annulation,
+            modeApi: valeur === 6 ? 6 : 7
+        });
+
+        actualiserAffichage();
+        widget.data('frisquet-derogation-envoi', true);
+
+        avecCommandesFrisquet(function(ids, erreur) {
+            var idValidation = ids && ids.zone_1_valider;
+
+            if (erreur || !idValidation) {
+                widget.removeData('frisquet-derogation-envoi');
+                restaurerAffichage();
+                console.error('Frisquet : commande de validation indisponible.', erreur);
+                jeedomUtils.showAlert({
+                    message: 'Impossible de récupérer la commande Frisquet. La dérogation précédente est rétablie.',
+                    level: 'danger'
+                });
+                return;
+            }
+
+            jeedom.cmd.execute({
+                id: idValidation,
+                value: {
+                    key: 'MODE_DERO',
+                    value: valeur
+                },
+                notify: false,
+                success: function(resultat) {
+                    widget.removeData('frisquet-derogation-envoi');
+                    console.info(
+                        'Frisquet : ordre de dérogation accepté par l’API.',
+                        { MODE_DERO: valeur, resultat: resultat }
+                    );
+                },
+                error: function(erreur) {
+                    widget.removeData('frisquet-derogation-envoi');
+                    restaurerAffichage();
+                    console.error('Frisquet : échec de l’ordre de dérogation.', erreur);
+                    jeedomUtils.showAlert({
+                        message: 'La dérogation n’a pas été acceptée par l’API. L’affichage précédent est rétabli.',
+                        level: 'danger'
+                    });
+                }
+            });
+        });
+    });
 
     function actualiserProgrammation(valeur) {
         if (valeur && typeof valeur === 'object' &&
@@ -1025,6 +2872,38 @@ function avecCommandesFrisquet(callback) {
 
         if (!Array.isArray(valeur)) return;
 
+        /* Une programmation validée localement reste prioritaire sur l'API */
+        var programmationLocale = widget.data('frisquet-programmation-locale');
+        if (Array.isArray(programmationLocale)) {
+            valeur = programmationLocale;
+        }
+
+        widget.data(
+            'frisquet-programmation-validee',
+            JSON.parse(JSON.stringify(valeur))
+        );
+
+        /* Mise à jour du tableau hebdomadaire : 7 jours x 48 créneaux */
+        valeur.forEach(function(element) {
+            if (!element || !Array.isArray(element.plages) ||
+                element.plages.length !== 48) {
+                return;
+            }
+
+            var numeroJour = Number(element.jour);
+            var casesJour = widget.find(
+                '.frisquet-prog-case[data-jour="' + numeroJour + '"]'
+            );
+
+            casesJour.each(function(i) {
+                var confort = Number(element.plages[i]) === 1;
+                $(this)
+                    .toggleClass('confort', confort)
+                    .toggleClass('reduit', !confort);
+            });
+        });
+
+        /* Le cadran circulaire conserve son fonctionnement actuel */
         var jour = new Date().getDay();
         var programmationJour = valeur.find(function(element) {
             return Number(element.jour) === jour;
@@ -1037,6 +2916,8 @@ function avecCommandesFrisquet(callback) {
             return;
         }
 
+        programmationChargee = true;
+
         cercle.find('.frisquet-creneau').each(function(i) {
             var confort = Number(programmationJour.plages[i]) === 1;
             $(this)
@@ -1046,6 +2927,20 @@ function avecCommandesFrisquet(callback) {
 
         actualiserQuartierActuel();
     }
+
+    widget.on('frisquet:annuler-programmation-locale', function() {
+        var programmationValidee = widget.data('frisquet-programmation-validee');
+        if (Array.isArray(programmationValidee)) {
+            actualiserProgrammation(programmationValidee);
+        }
+    });
+
+    widget.on('frisquet:programmation-locale-validee', function() {
+        var programmationLocale = widget.data('frisquet-programmation-locale');
+        if (Array.isArray(programmationLocale)) {
+            actualiserProgrammation(programmationLocale);
+        }
+    });
 
     setInterval(actualiserQuartierActuel, 1000);
 
@@ -1109,18 +3004,36 @@ function avecCommandesFrisquet(callback) {
     });
 })();
 
-/* Eviter les doublons */
-setTimeout(function(){
+/* Eviter les doublons : conserver une seule façade par chaudière */
+(function(){
+    if (window.frisquetDoublonsObserver) return;
 
-    var widgets = $('.cmd[data-cmd_id=#id#]')
-        .closest('.eqLogic')
-        .find('.widget-Frisquet');
+    function masquerDoublons(){
+        var groupes = Object.create(null);
 
-    if(widgets.length > 1){
-        widgets.not(':first').hide();
+        document.querySelectorAll('.widget-Frisquet[data-eqlogic_id]').forEach(function(widget){
+            var id = widget.getAttribute('data-eqLogic_id');
+            if (!id) return;
+
+            if (!groupes[id]) groupes[id] = [];
+            groupes[id].push(widget);
+        });
+
+        Object.keys(groupes).forEach(function(id){
+            groupes[id].forEach(function(widget, index){
+                if (index > 0) widget.style.display = 'none';
+            });
+        });
     }
 
-},100);
+    masquerDoublons();
+
+    window.frisquetDoublonsObserver = new MutationObserver(masquerDoublons);
+    window.frisquetDoublonsObserver.observe(document.body, {
+        childList: true,
+        subtree: true
+    });
+})();
 
 </script>
 </div>

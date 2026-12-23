@@ -115,6 +115,18 @@ $eqLogics = eqLogic::byType('frisquetConnect');
                             </div>
                         </div>
 
+                        <div class="form-group">
+                            <label class="col-sm-4 control-label">{{Afficher le widget Frisquet}}</label>
+                            <div class="col-sm-6">
+                                <input type="checkbox"
+                                       class="eqLogicAttr"
+                                       data-l1key="configuration"
+                                       data-l2key="showWidget"
+                                       checked="checked" />
+                                <span class="help-block">{{Affiche ou masque le thermostat sur le dashboard.}}</span>
+                            </div>
+                        </div>
+
                     </fieldset>
 
                     <fieldset>
@@ -183,20 +195,6 @@ $eqLogics = eqLogic::byType('frisquetConnect');
                             </div>
                         </div>
 
-                        <div class="form-group">
-                            <label class="col-sm-4 control-label">{{Widget thermostat Frisquet}}</label>
-                            <div class="col-sm-6">
-                                <input type="checkbox"
-                                       class="eqLogicAttr"
-                                       data-l1key="configuration"
-                                       data-l2key="widgetEnabled"
-                                       checked />
-                                <span class="help-block">
-                                    {{Afficher le thermostat graphique sur le dashboard. Décocher pour conserver l'affichage standard des commandes Jeedom.}}
-                                </span>
-                            </div>
-                        </div>
-
                         <div id="frisquet_connection_status" class="alert alert-info">
                             <i class="fas fa-info-circle"></i>
                             <span>{{Connexion au service Frisquet pas encore vérifiée.}}</span>
@@ -223,7 +221,6 @@ $eqLogics = eqLogic::byType('frisquetConnect');
                                     <input type="text"
                                            class="form-control"
                                            id="frisquet_burner_status_cmd_name"
-                                           readonly
                                            placeholder="{{Aucune commande sélectionnée}}" />
                                     <span class="input-group-btn">
                                         <button type="button"
@@ -259,7 +256,6 @@ $eqLogics = eqLogic::byType('frisquetConnect');
                                     <input type="text"
                                            class="form-control"
                                            id="frisquet_outdoor_temperature_cmd_name"
-                                           readonly
                                            placeholder="{{Aucune commande sélectionnée}}" />
                                     <span class="input-group-btn">
                                         <button type="button"
@@ -272,6 +268,40 @@ $eqLogics = eqLogic::byType('frisquetConnect');
                                     {{Sélectionnez une commande information numérique dans l'arborescence Jeedom.}}
                                     {{La valeur API Frisquet reste prioritaire lorsqu'elle est disponible.}}
                                     {{Le capteur local est utilisé en secours, indépendamment de la connexion Frisquet.}}
+                                </span>
+                            </div>
+                        </div>
+                    </fieldset>
+
+                    <fieldset>
+                        <legend>{{Capteur local — température d'eau de chauffage}}</legend>
+
+                        <div class="form-group">
+                            <label class="col-sm-4 control-label">{{Commande source de température}}</label>
+                            <div class="col-sm-6">
+                                <input type="hidden"
+                                       class="eqLogicAttr"
+                                       data-l1key="configuration"
+                                       data-l2key="heatingWaterTemperatureCmdId"
+                                       id="frisquet_heating_water_temperature_cmd_id" />
+                                <input type="hidden"
+                                       class="eqLogicAttr"
+                                       data-l1key="configuration"
+                                       data-l2key="heatingWaterTemperatureCmdName" />
+                                <div class="input-group">
+                                    <input type="text"
+                                           class="form-control"
+                                           id="frisquet_heating_water_temperature_cmd_name"
+                                           placeholder="{{Aucune commande sélectionnée}}" />
+                                    <span class="input-group-btn">
+                                        <button type="button"
+                                                class="btn btn-default frisquet_select_heating_water_temperature_cmd">
+                                            <i class="fas fa-list"></i> {{Choisir}}
+                                        </button>
+                                    </span>
+                                </div>
+                                <span class="help-block">
+                                    {{Sélectionnez une commande information numérique dans l'arborescence Jeedom.}}
                                 </span>
                             </div>
                         </div>

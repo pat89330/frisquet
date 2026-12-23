@@ -2,9 +2,9 @@
     "id": "frisquetConnect",
     "name": "Frisquet Connect",
     "description": {
-        "fr_FR": "Récupération des informations de chaudière Frisquet via le cloud Frisquet."
+        "fr_FR": "Plugin Jeedom permettant de consulter et piloter le chauffage d'une chaudière Frisquet connectée."
     },
-    "utilization": "Connexion à un compte Frisquet Connect. Plugin en lecture seule : aucune commande de pilotage de la chaudière.",
+    "utilization": "Connexion au service Frisquet Connect pour consulter les informations de la chaudière et gérer le chauffage depuis Jeedom.",
     "licence": "AGPL",
     "author": "Pat89",
     "require": "4.4",

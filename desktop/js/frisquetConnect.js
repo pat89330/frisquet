@@ -24,7 +24,7 @@ function addCmdToTable(_cmd) {
     tr += '</td>';
     tr += '<td><input type="checkbox" class="cmdAttr" data-l1key="isVisible" /></td>';
     tr += '<td><input type="checkbox" class="cmdAttr" data-l1key="isHistorized" /></td>';
-    tr += '<td><input type="checkbox" class="cmdAttr frisquet-invert-binary" data-l1key="display" data-l2key="invertBinary" /></td>';
+    tr += '<td><input type="checkbox" class="cmdAttr frisquet-invert-binary" data-l1key="configuration" data-l2key="invertBinary" /></td>';
     tr += '<td><input class="form-control input-sm" data-key="value" readonly /></td>';
     tr += '<td><a class="btn btn-default btn-xs cmdAction" data-action="configure" title="{{Configuration avancée}}"><i class="fas fa-cogs"></i></a></td>';
     tr += '</tr>';
@@ -59,7 +59,7 @@ function addCmdToTable(_cmd) {
     }
 }
 /* Afficher ou masquer le mot de passe */
-$(document).on('click', '.frisquet_toggle_password', function(e) {
+$(document).off('click.frisquetConnect', '.frisquet_toggle_password').on('click.frisquetConnect', '.frisquet_toggle_password', function(e) {
     e.preventDefault();
 
     var button = $(this);
@@ -140,7 +140,7 @@ $(document).on('click', '.frisquet_toggle_password', function(e) {
 });
 
 // Une modification manuelle transforme le contenu en nouvelle saisie.
-$(document).on('input', '#frisquet_password', function() {
+$(document).off('input.frisquetConnect', '#frisquet_password').on('input.frisquetConnect', '#frisquet_password', function() {
     $(this).data('frisquetSavedPasswordRevealed', false);
 });
 
@@ -280,18 +280,21 @@ function watchFrisquetPasswordStatus() {
 }
 
 $(document).ready(function() {
-    window.setInterval(watchFrisquetPasswordStatus, 500);
+    if (window.frisquetPasswordStatusInterval) {
+        window.clearInterval(window.frisquetPasswordStatusInterval);
+    }
+    window.frisquetPasswordStatusInterval = window.setInterval(watchFrisquetPasswordStatus, 500);
 });
 
 /* Effacer les astérisques lorsqu'on veut saisir un nouveau mot de passe */
-$(document).on('focus', '#frisquet_password', function() {
+$(document).off('focus.frisquetConnect', '#frisquet_password').on('focus.frisquetConnect', '#frisquet_password', function() {
     if ($(this).val() === '********') {
         $(this).val('');
     }
 });
 
 /* Enregistrement sécurisé du mot de passe */
-$(document).on('click', '.frisquet_btn_save_password', function(e) {
+$(document).off('click.frisquetConnect', '.frisquet_btn_save_password').on('click.frisquetConnect', '.frisquet_btn_save_password', function(e) {
 
     e.preventDefault();
 
@@ -389,7 +392,7 @@ function updateFrisquetBurnerStatusCommand() {
     });
 }
 
-$(document).on('click', '.frisquet_select_burner_status_cmd', function(e) {
+$(document).off('click.frisquetConnect', '.frisquet_select_burner_status_cmd').on('click.frisquetConnect', '.frisquet_select_burner_status_cmd', function(e) {
     e.preventDefault();
     updateFrisquetBurnerStatusCommand();
 });
@@ -433,7 +436,7 @@ function updateFrisquetOutdoorTemperatureCommand() {
     });
 }
 
-$(document).on('click', '.frisquet_select_outdoor_temperature_cmd', function(e) {
+$(document).off('click.frisquetConnect', '.frisquet_select_outdoor_temperature_cmd').on('click.frisquetConnect', '.frisquet_select_outdoor_temperature_cmd', function(e) {
     e.preventDefault();
     updateFrisquetOutdoorTemperatureCommand();
 });
@@ -447,23 +450,83 @@ function refreshFrisquetOutdoorTemperatureLabels() {
     }
 }
 
-$(document).ready(function() {
-    window.setInterval(function() {
-        refreshFrisquetBurnerStatusLabels();
-        refreshFrisquetOutdoorTemperatureLabels();
-    }, 500);
+/* Sélection directe du capteur local de température d'eau. */
+function updateFrisquetHeatingWaterTemperatureCommand() {
+    jeedom.cmd.getSelectModal({
+        cmd: {
+            type: 'info',
+            subType: 'numeric'
+        },
+        returnCancel: 1
+    }, function(result) {
+        if (
+            !result ||
+            !result.cmd ||
+            !result.cmd.id ||
+            result.cmd.type !== 'info' ||
+            result.cmd.subType !== 'numeric'
+        ) {
+            return;
+        }
+
+        $('#frisquet_heating_water_temperature_cmd_id')
+            .val(result.cmd.id)
+            .trigger('change');
+
+        $('#frisquet_heating_water_temperature_cmd_name').val(result.human || '');
+        $('input[data-l1key="configuration"][data-l2key="heatingWaterTemperatureCmdName"]')
+            .val(result.human || '');
+    });
+}
+
+$(document).off('click.frisquetConnect', '.frisquet_select_heating_water_temperature_cmd').on('click.frisquetConnect', '.frisquet_select_heating_water_temperature_cmd', function(e) {
+    e.preventDefault();
+    updateFrisquetHeatingWaterTemperatureCommand();
 });
 
+/* Restaurer le libellé mémorisé du capteur d'eau. */
+function refreshFrisquetHeatingWaterTemperatureLabels() {
+    var cmdName = $('input[data-l1key="configuration"][data-l2key="heatingWaterTemperatureCmdName"]').val();
 
-/* Valeur par defaut du widget pour les anciens equipements */
-function printEqLogic(_eqLogic) {
-    var config = (_eqLogic && _eqLogic.configuration) ? _eqLogic.configuration : {};
-    if (typeof config.widgetEnabled === 'undefined') {
-        var checkbox = document.querySelector(
-            '.eqLogicAttr[data-l1key="configuration"][data-l2key="widgetEnabled"]'
-        );
-        if (checkbox) {
-            checkbox.checked = true;
-        }
+    if (!$('#frisquet_heating_water_temperature_cmd_name').val()) {
+        $('#frisquet_heating_water_temperature_cmd_name').val(cmdName || '');
     }
 }
+
+
+/* Effacer aussi l'association Jeedom lorsqu'un libellé est supprimé. */
+[
+    {
+        input: '#frisquet_burner_status_cmd_name',
+        id: '#frisquet_burner_status_cmd_id',
+        name: 'input[data-l1key="configuration"][data-l2key="burnerStatusCmdName"]'
+    },
+    {
+        input: '#frisquet_outdoor_temperature_cmd_name',
+        id: '#frisquet_outdoor_temperature_cmd_id',
+        name: 'input[data-l1key="configuration"][data-l2key="outdoorTemperatureCmdName"]'
+    },
+    {
+        input: '#frisquet_heating_water_temperature_cmd_name',
+        id: '#frisquet_heating_water_temperature_cmd_id',
+        name: 'input[data-l1key="configuration"][data-l2key="heatingWaterTemperatureCmdName"]'
+    }
+].forEach(function(field) {
+    $(document).off('input.frisquetConnect', field.input).on('input.frisquetConnect', field.input, function() {
+        if ($(this).val() === '') {
+            $(field.id).val('').trigger('change');
+            $(field.name).val('').trigger('change');
+        }
+    });
+});
+
+$(document).ready(function() {
+    if (window.frisquetCommandLabelsInterval) {
+        window.clearInterval(window.frisquetCommandLabelsInterval);
+    }
+    window.frisquetCommandLabelsInterval = window.setInterval(function() {
+        refreshFrisquetBurnerStatusLabels();
+        refreshFrisquetOutdoorTemperatureLabels();
+        refreshFrisquetHeatingWaterTemperatureLabels();
+    }, 500);
+});
