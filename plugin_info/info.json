@@ -1,6 +1,6 @@
 {
     "id": "frisquetConnect",
-    "name": "Frisquet Connect",
+    "name": "Frisquet Connect Jeedom",
     "description": {
         "fr_FR": "Plugin Jeedom permettant de consulter et piloter le chauffage d'une chaudière Frisquet connectée."
     },
